@@ -4,14 +4,14 @@ const $=i=>document.getElementById(i);
 const G5={blue:"#2f56a0",teal:"#1d7d74",maroon:"#96303a",gold:"#9a6a10",purple:"#63408f"};
 const C={
  leek:["Leek",800,190,"blue",["cotto/manuf","cotto/carbo"]],belper:["Belper",1080,245,"teal",["cotto/manuf","carbo","ceramica"]],
- stoke:["Stoke-on-Trent",520,330,"blue",["cotto/manuf","ceramica/ferro","manuf"]],uttox:["Uttoxeter",840,460,"blue",["manuf/cervesa","cotto/cervesa"]],
+ stoke:["Stoke-on-Trent",520,330,"blue",["cotto/manuf","ceramica/ferro","manuf"]],uttox:["Uttoxeter",830,460,"blue",["manuf/cervesa","cotto/cervesa"]],
  derby:["Derby",1080,530,"teal",["cotto/cervesa","cotto/manuf","ferro"]],stone:["Stone",520,570,"blue",["cotto/cervesa","manuf/carbo"]],
  burton:["Burton-upon-Trent",985,765,"maroon",["manuf/carbo","cervesa"]],stafford:["Stafford",520,770,"maroon",["manuf/cervesa","ceramica"]],
  cannock:["Cannock",640,950,"maroon",["manuf/carbo","carbo"]],tamworth:["Tamworth",985,955,"maroon",["cotto/carbo","cotto/carbo"]],
- nuneaton:["Nuneaton",1215,1110,"purple",["manuf/cervesa","cotto/carbo"]],coalbrook:["Coalbrookdale",195,1140,"gold",["ferro/cervesa","ferro","carbo"]],
+ nuneaton:["Nuneaton",1226,1121,"purple",["manuf/cervesa","cotto/carbo"]],coalbrook:["Coalbrookdale",195,1140,"gold",["ferro/cervesa","ferro","carbo"]],
  wolver:["Wolverhampton",452,1130,"gold",["manuf","manuf/carbo"]],walsall:["Walsall",770,1130,"maroon",["ferro/manuf","manuf/cervesa"]],
  dudley:["Dudley",480,1310,"gold",["carbo","ferro"]],birmingham:["Birmingham",820,1360,"purple",["cotto/manuf","manuf","ferro","manuf"]],
- coventry:["Coventry",1160,1345,"purple",["ceramica","manuf/carbo","ferro/manuf"]],kidder:["Kidderminster",400,1500,"gold",["cotto/carbo","cotto"]],
+ coventry:["Coventry",1160,1351,"purple",["ceramica","manuf/carbo","ferro/manuf"]],kidder:["Kidderminster",400,1500,"gold",["cotto/carbo","cotto"]],
  redditch:["Redditch",840,1590,"gold",["manuf/carbo","ferro"]],worcester:["Worcester",480,1710,"gold",["cotto","cotto"]]};
 const P={warrington:["Warrington",130,230,2,"Rebs 5 £","No s'usa amb 2 jugadors"],nottingham:["Nottingham",1300,390,2,"3 PV","No s'usa amb 2 jugadors"],
  shrewsbury:["Shrewsbury",115,900,1,"4 PV"],oxford:["Oxford",1270,1640,2,"Ingressos +2"],gloucester:["Gloucester",725,1870,2,"Desenvolupa gratis"]};
@@ -20,6 +20,9 @@ const F={farm1:[380,930],farm2:[250,1650]};
 const L="warrington stoke b,stoke leek b,leek belper r,belper derby b,derby nottingham b,stoke stone b,stone uttox r,uttox derby r,stone stafford b,stone burton b,derby burton b,stafford cannock b,burton cannock r,burton tamworth b,farm1 cannock b,cannock wolver b,cannock walsall b,wolver walsall b,wolver coalbrook b,shrewsbury coalbrook b,coalbrook kidder b,wolver dudley b,walsall birmingham b,walsall tamworth r,tamworth birmingham b,tamworth nuneaton b,nuneaton coventry r,coventry birmingham b,birmingham dudley b,dudley kidder b,birmingham redditch r,birmingham oxford b,redditch oxford b,redditch gloucester b,gloucester worcester b,worcester kidder b - farm2,birmingham worcester b,birmingham nuneaton r,burton walsall c .36".split(",").map(s=>s.split(" "));
 // cada connexió: extrem, extrem, tipus (b canal i via, r només via, c només canal), curvatura i, si en té, tercer extrem
 const ends=i=>[L[i][0],L[i][1],...(L[i][4]?[L[i][4]]:[])],bend=(l,i)=>l[3]&&l[3]!="-"?+l[3]:((i%3)-1)*.12;
+// connexions que surten d'un punt concret de la ciutat perquè no se'n solapi cap: a i b desplacen els extrems, q és el punt de control
+const ATT={"burton-walsall":{a:[-70,60],b:[62,0],q:[825,880]},"burton-cannock":{a:[-70,-26],b:[55,-28]},"birmingham-oxford":{a:[0,55],b:[10,-55]},"redditch-oxford":{a:[0,20],b:[0,32]},"birmingham-worcester":{a:[-62,0]},"birmingham-nuneaton":{a:[0,-48],b:[-40,24]},"tamworth-birmingham":{b:[-28,0]}};
+function geo(l,i){const o=ATT[l[0]+"-"+l[1]]||{},[x1,y1]=pos[l[0]].map((v,j)=>v+(o.a?.[j]||0)),[x2,y2]=pos[l[1]].map((v,j)=>v+(o.b?.[j]||0)),k=bend(l,i);return{x1,y1,x2,y2,qx:o.q?o.q[0]:(x1+x2)/2-(y2-y1)*k,qy:o.q?o.q[1]:(y1+y2)/2+(x2-x1)*k}}
 const pos={};for(const k in C)pos[k]=C[k].slice(1,3);for(const k in P)pos[k]=P[k].slice(1,3);for(const k in F)pos[k]=F[k];
 let sd=11;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;
 function art(cOn,rOn){sd=11;
@@ -29,16 +32,16 @@ function art(cOn,rOn){sd=11;
  for(let y=0;y<13;y++)for(let x=0;x<9;x++){const X=x*165-60+rnd()*50,Y=y*165-60+rnd()*50,w=130+rnd()*70,h=110+rnd()*70,k=rnd()*36-18;
   s+=`<path d="M${X} ${Y+k}L${X+w} ${Y}L${X+w-k} ${Y+h}L${X+k} ${Y+h-k}Z" fill="${tones[rnd()*6|0]}" stroke="#93ab5e" stroke-width="2.5"/>`;
   if(rnd()<.4)for(let i=1;i<6;i++)s+=`<path d="M${X+i*w/6} ${Y+20}l0 ${h-40}" stroke="#a9bb6c" stroke-width="2" opacity=".7"/>`}
- s+=`<path d="M-20 1010C120 1040 60 1200 230 1290S250 1500 330 1620 400 1850 330 2020" fill="none" stroke="#fff" stroke-width="40"/><path d="M-20 1010C120 1040 60 1200 230 1290S250 1500 330 1620 400 1850 330 2020" fill="none" stroke="#8cc4dd" stroke-width="30"/>`;
  // connexions
  // canal i via corren de costat: cadascun es desplaça en perpendicular al traçat
- let c="",r="";L.forEach((l,i)=>{const[a,b,t]=l,[x1,y1]=pos[a],[x2,y2]=pos[b],k=bend(l,i),qx=(x1+x2)/2-(y2-y1)*k,qy=(y1+y2)/2+(x2-x1)*k,z=l[4]&&pos[l[4]],mx=x1/4+qx/2+x2/4,my=y1/4+qy/2+y2/4;
+ let c="",r="";L.forEach((l,i)=>{const t=l[2],{x1,y1,x2,y2,qx,qy}=geo(l,i),z=l[4]&&pos[l[4]],mx=x1/4+qx/2+x2/4,my=y1/4+qy/2+y2/4;
   for(const[d,dx,dy]of[...(z?[[`M${z[0]} ${z[1]}L${mx} ${my}`,mx-z[0],my-z[1]]]:[]),[`M${x1} ${y1}Q${qx} ${qy} ${x2} ${y2}`,x2-x1,y2-y1]]){let nx=-dy/Math.hypot(dx,dy),ny=dx/Math.hypot(dx,dy);if(nx<-.3||Math.abs(nx)<=.3&&ny>0){nx=-nx;ny=-ny}const g=q=>t=="b"?` transform="translate(${nx*q} ${ny*q})"`:"";
    if(t!="r")c+=`<g${g(-11)}><path d="${d}" stroke="#fbf6e8" stroke-width="28"/><path d="${d}" stroke="#2c6f9e" stroke-width="20"/><path d="${d}" stroke="#7fc0e0" stroke-width="12"/></g>`;
    if(t!="c")r+=`<g${g(12)}><path d="${d}" stroke="#fbf6e8" stroke-width="20"/><path d="${d}" stroke="#6b4425" stroke-width="16" stroke-dasharray="5 9"/><path d="${d}" stroke="#2c241c" stroke-width="8"/><path d="${d}" stroke="#d9cfb8" stroke-width="4"/></g>`}});
  s+=`<g fill="none">${cOn?c:""}${rOn?r:""}</g>`;
  // arbres i turons
- const free=(x,y,m)=>!Object.values(pos).some(p=>Math.abs(p[0]-x)<m&&Math.abs(p[1]-y)<m+10);
+ const way=[];L.forEach((l,i)=>{const{x1,y1,x2,y2,qx,qy}=geo(l,i);for(let u=0;u<=1;u+=.05)way.push([(1-u)**2*x1+2*u*(1-u)*qx+u*u*x2,(1-u)**2*y1+2*u*(1-u)*qy+u*u*y2]);if(l[4])for(let u=0;u<1;u+=.1)way.push([pos[l[4]][0]*(1-u)+x1*u/2+x2*u/2,pos[l[4]][1]*(1-u)+(y1+y2)/2*u])});
+ const free=(x,y,m)=>!way.some(p=>Math.hypot(p[0]-x,p[1]-y)<58)&&!Object.values(pos).some(p=>Math.abs(p[0]-x)<m&&Math.abs(p[1]-y)<m+10);
  for(let i=0;i<110;i++){const x=40+rnd()*1320,y=130+rnd()*1830;if(!free(x,y,118))continue;
   s+=rnd()<.25?`<path d="M${x-34} ${y+12}Q${x-6} ${y-42} ${x+36} ${y+12}Z" fill="#8fae5a"/><path d="M${x-6} ${y-15}Q${x+16} ${y-12} ${x+36} ${y+12}H${x+4}Z" fill="#6f9145"/>`
    :`<ellipse cx="${x+4}" cy="${y+13}" rx="13" ry="5" fill="#5d7a38" opacity=".5"/><path d="M${x-2} ${y}h4v13h-4z" fill="#6b4425"/><circle cx="${x}" cy="${y-5}" r="12" fill="#4f8040"/><circle cx="${x-4}" cy="${y-9}" r="6" fill="#79a552"/>`}
@@ -278,7 +281,7 @@ function drawInc(g){g.fillStyle=INK;g.fillRect(0,1984,1700,256);rr(g,14,1996,167
 // lloc de cada enllaç: el tram de la connexió que queda lliure entre les dues ciutats
 const E=[];
 function layLinks(){const bx=[...Object.values(C).map(c=>[c[1],c[2],102,(40+Math.ceil(c[4].length/2)*98)/2]),...Object.values(P).map(c=>[c[1],c[2],79,c[5]?84:74]),...Object.values(F).map(c=>[c[0],c[1],56,56])];
- L.forEach((l,i)=>{const[a,b,t]=l,[x1,y1]=pos[a],[x2,y2]=pos[b],k=bend(l,i),qx=(x1+x2)/2-(y2-y1)*k,qy=(y1+y2)/2+(x2-x1)*k,at=u=>[(1-u)**2*x1+2*u*(1-u)*qx+u*u*x2+0,(1-u)**2*y1+2*u*(1-u)*qy+u*u*y2-0];
+ L.forEach((l,i)=>{const{x1,y1,x2,y2,qx,qy}=geo(l,i),at=u=>[(1-u)**2*x1+2*u*(1-u)*qx+u*u*x2+0,(1-u)**2*y1+2*u*(1-u)*qy+u*u*y2-0];
   let best=[.5,.5],run=null;for(let u=0;u<=1.001;u+=.01){const[x,y]=at(u),fr=!bx.some(q=>Math.abs(x-q[0])<q[2]&&Math.abs(y-q[1])<q[3]);if(fr){run??=u;if(u-run>best[1]-best[0])best=[run,u]}else run=null}
   const m=(best[0]+best[1])/2,[x,y]=at(m),[p,q]=at(m-.01),[v,w]=at(m+.01);let g=-Math.atan2(w-q,v-p);if(g>Math.PI/2)g-=Math.PI;if(g<=-Math.PI/2)g+=Math.PI;E[i]={x:x/100,z:y/100,a:g}})}
 function linkFace(q,rail){const[c,g]=canvas(120,66,2);g.fillStyle=rail?"#d9d2c2":"#8cc8e6";g.fillRect(0,0,120,66);
@@ -348,7 +351,7 @@ const cm={C:mat({color:"#2b2b31"},.5),I:mat({color:"#ec7a2c"},.6)};let bm;
 const coinM={};
 function coinMat(v){if(coinM[v])return coinM[v];const[f,e]={15:["#edc04d","#a87a1d"],5:["#d98f55","#8c5227"],1:["#dcdcd6","#85867f"]}[v],[c,g]=canvas(100,100,2);g.fillStyle=f;g.fillRect(0,0,100,100);g.beginPath();g.arc(50,50,41,0,7);g.strokeStyle=e;g.lineWidth=4;g.stroke();txt(g,v,50,53,B(38));
  const s=mat({color:e},.45),t=mat({map:tex(c)},.45);return coinM[v]=[s,t,t]}
-const gL=slab(.6,.33,.07,.04),lm=[];let discs=[];
+const gL=slab(.53,.3,.07,.04),lm=[];let discs=[];
 const merM={};
 function merMat(i){if(merM[i])return merM[i];const v=SELL[i],[c,g]=canvas(100,100,2);g.fillStyle="#f1e5c3";g.fillRect(0,0,100,100);g.beginPath();g.arc(50,50,45,0,7);g.strokeStyle="#6d5530";g.lineWidth=7;g.stroke();
  if(v=="tot"){g.drawImage(IC.cotto,31,10,38,38);g.drawImage(IC.manuf,13,43,38,38);g.drawImage(IC.ceramica,50,43,38,38)}else if(v=="cap"||!v)txt(g,"Res",50,52,B(26));else g.drawImage(IC[v],21,21,58,58);
