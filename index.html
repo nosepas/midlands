@@ -36,6 +36,7 @@ button.on{background:#ffd23c}
 #form label{display:flex;margin-bottom:10px}#cancel{background:#efe2bd}
 #form i{flex:none;width:48px;display:grid;place-items:center;background:var(--c);color:#fff;font:400 21px Bevan,Georgia,serif;border-radius:8px 0 0 8px}
 #form input{flex:1;min-width:0;min-height:50px;font:700 19px Zilla,Georgia,serif;padding:4px 14px;border:3px solid var(--c);border-left:0;border-radius:0 8px 8px 0;background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text}
+#form #introL{align-items:center;gap:10px;min-height:44px;margin:4px 0 0;font-size:16px}#form #introL input{flex:none;width:24px;height:24px;min-height:0;accent-color:var(--accent)}
 .go{display:flex;gap:12px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}#start{background:var(--accent);color:#fff;box-shadow:0 4px 0 #6d120d;font-size:19px;min-height:52px;flex:1}[hidden]{display:none!important}
 #act{display:flex;gap:8px;flex-wrap:wrap}#act button{background:#ffd23c}
 #hand{background:#3f6b4f;padding:14px 10px 10px;display:flex;gap:10px;align-items:stretch;justify-content:center;box-shadow:0 -4px 0 #2f523c;z-index:4}
@@ -83,6 +84,7 @@ button.on{background:#ffd23c}
   <label id="fila1" for="nom1" style="--c:#d4660f"><i>2</i><input id="nom1" maxlength="14" placeholder="Jugador 2" autocomplete="off" autocapitalize="words" enterkeyhint="next"></label>
   <label id="fila2" for="nom2" style="--c:#2e7d4f"><i>3</i><input id="nom2" maxlength="14" placeholder="Jugador 3" autocomplete="off" autocapitalize="words" enterkeyhint="next"></label>
   <label id="fila3" for="nom3" style="--c:#2a67a8"><i>4</i><input id="nom3" maxlength="14" placeholder="Jugador 4" autocomplete="off" autocapitalize="words" enterkeyhint="next"></label>
+  <label id="introL" for="intro"><input type="checkbox" id="intro"><span>Partida curta d'introducció, només amb l'Era dels Canals</span></label>
   <div class="go"><button type="button" id="cancel">Cancel·la</button><button id="start">Comença la partida</button></div>
 </form></div>
 <div id="hand" hidden></div>
