@@ -29,6 +29,14 @@ button:disabled{opacity:.45}
 button.on{background:#ffd23c}
 #end{background:var(--accent);color:#fff;box-shadow:0 4px 0 #6d120d}
 #msg{flex:1 1 220px;font-size:17px;line-height:1.25;min-height:42px;display:flex;align-items:center}
+#setup{position:fixed;inset:0;z-index:20;background:rgba(40,20,6,.72);display:flex;overflow:auto;padding:16px}#setup[hidden],#setup label[hidden]{display:none}
+#form{margin:auto;width:min(460px,100%);background:var(--card);border:4px solid var(--ink);border-radius:12px;padding:22px;box-shadow:0 9px 0 var(--edge),0 24px 40px rgba(0,0,0,.5)}
+#form h1{font:400 32px/1.1 Bevan,Georgia,serif;margin:0 0 14px}#form p{margin:16px 0 8px;font-weight:700;font-size:18px}
+.ns{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.ns button{font:400 26px Bevan,Georgia,serif;min-height:60px;background:#efe2bd}.ns button.on{background:#ffd23c}
+#form label{display:flex;margin-bottom:10px}#cancel{background:#efe2bd}
+#form i{flex:none;width:48px;display:grid;place-items:center;background:var(--c);color:#fff;font:400 21px Bevan,Georgia,serif;border-radius:8px 0 0 8px}
+#form input{flex:1;min-width:0;min-height:50px;font:700 19px Zilla,Georgia,serif;padding:4px 14px;border:3px solid var(--c);border-left:0;border-radius:0 8px 8px 0;background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text}
+.go{display:flex;gap:12px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}#start{background:var(--accent);color:#fff;box-shadow:0 4px 0 #6d120d;font-size:19px;min-height:52px;flex:1}[hidden]{display:none!important}
 #act{display:flex;gap:8px;flex-wrap:wrap}#act button{background:#ffd23c}
 #hand{background:#3f6b4f;padding:14px 10px 10px;display:flex;gap:10px;align-items:stretch;justify-content:center;box-shadow:0 -4px 0 #2f523c;z-index:4}
 #hand[hidden]{display:none}
@@ -43,7 +51,6 @@ button.on{background:#ffd23c}
 #pop[hidden]{display:none}
 #pop label,#pop p,#pop .w{grid-column:1/-1;margin:0}
 #pop label{display:flex;align-items:center;gap:10px;min-height:36px}
-.nw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #pop input{flex:1;min-width:0;accent-color:var(--accent);font:500 16px Zilla,Georgia,serif}
 #pop input:not([type=range]){min-height:44px;padding:4px 10px;border:2px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}
 </style>
@@ -59,15 +66,25 @@ button.on{background:#ffd23c}
 </defs></svg>
 <div id="stage"><div id="load">S'està parant la taula…</div><canvas id="cv" aria-label="Taula de joc"></canvas>
 <div id="pop" hidden>
- <div class="w nw"><span>Partida nova:</span><button data-n="2">2 jugadors</button><button data-n="3">3</button><button data-n="4">4</button></div>
+ <button id="new" class="w">Partida nova</button>
  <button id="lc" class="on">Canals</button><button id="lr" class="on">Ferrocarrils</button>
  <button id="zo">Allunya</button><button id="zi">Apropa</button>
  <label for="tilt">Inclinació <input id="tilt" type="range" min="1" max="62" value="22"></label>
- <label for="rot">Gir <input id="rot" type="range" min="-180" max="180" value="0"></label>
  <button id="copy" class="w">Copia la partida</button>
  <label for="code"><input id="code" placeholder="Enganxa aquí una partida" autocomplete="off"><button id="load2">Recupera</button></label>
  <p id="off">Sense connexió: encara no està preparat.</p>
 </div></div>
+<div id="setup" hidden role="dialog" aria-modal="true" aria-labelledby="st"><form id="form">
+  <h1 id="st">Partida nova</h1>
+  <p>Quants jugadors sou?</p>
+  <div class="ns"><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button></div>
+  <p>Com us dieu?</p>
+  <label id="fila0" for="nom0" style="--c:#6b46a8"><i>1</i><input id="nom0" maxlength="14" placeholder="Jugador 1" autocomplete="off" autocapitalize="words" enterkeyhint="next"></label>
+  <label id="fila1" for="nom1" style="--c:#d4660f"><i>2</i><input id="nom1" maxlength="14" placeholder="Jugador 2" autocomplete="off" autocapitalize="words" enterkeyhint="next"></label>
+  <label id="fila2" for="nom2" style="--c:#2e7d4f"><i>3</i><input id="nom2" maxlength="14" placeholder="Jugador 3" autocomplete="off" autocapitalize="words" enterkeyhint="next"></label>
+  <label id="fila3" for="nom3" style="--c:#2a67a8"><i>4</i><input id="nom3" maxlength="14" placeholder="Jugador 4" autocomplete="off" autocapitalize="words" enterkeyhint="next"></label>
+  <div class="go"><button type="button" id="cancel">Cancel·la</button><button id="start">Comença la partida</button></div>
+</form></div>
 <div id="hand" hidden></div>
 <div id="bar">
  <button data-v="all">Taula</button><button data-v="map">Mapa</button><button data-v="mat">El meu tauler</button>
