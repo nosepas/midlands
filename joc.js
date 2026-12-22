@@ -612,6 +612,15 @@ $("hand").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id=="
 $("act").onclick=e=>{const b=e.target.closest("button");if(!b)return;const f=pend.btns[+b.dataset.b][1];pend=null;f()};
 $("cards").onclick=()=>{shown=!shown;selc=null;sel3=null;sync()};
 // ===== Botons =====
+// Safari de l'iPad pot perdre el clic del primer toc que ve després d'arrossegar una peça. A la barra i a les cartes,
+// el botó respon en aixecar el dit i, si el clic arriba igualment, no es compta dues vegades.
+let tapB=null,tapT=-1e4;const keyB=b=>b&&(b.id||"i"+(b.dataset.i??"")+"b"+(b.dataset.b??"")+(b.dataset.v??""));
+for(const z of["hand","bar"]){const e=$(z);
+ e.addEventListener("pointerdown",v=>{const b=v.target.closest?.("button");tapB=v.pointerType!="mouse"&&b?{k:keyB(b),x:v.clientX,y:v.clientY,id:v.pointerId}:null});
+ e.addEventListener("click",v=>{if(v.isTrusted&&performance.now()-tapT<600){v.stopImmediatePropagation();v.preventDefault()}},true)}
+addEventListener("pointercancel",()=>{tapB=null});
+addEventListener("pointerup",v=>{const t=tapB;tapB=null;if(!t||t.id!=v.pointerId||Math.hypot(v.clientX-t.x,v.clientY-t.y)>14)return;
+ const b=document.elementFromPoint(v.clientX,v.clientY)?.closest("#hand button,#bar button");if(b&&!b.disabled&&keyB(b)==t.k){tapT=performance.now();b.click()}});
 $("undo").onclick=()=>{if(pend||sel3){pend=null;sel3=null;return say("Has cancel·lat l'acció.")}if(hist.length){const c=S.cur;S=JSON.parse(hist.pop());selc=null;sel3=null;if(S.cur!=c)shown=false;sync()}};
 $("end").onclick=endTurn;
 let setN=2;const NK="midlands-noms",setNames=()=>{try{return JSON.parse(localStorage.getItem(NK))||[]}catch(e){return[]}};
