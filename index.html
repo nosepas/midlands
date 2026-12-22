@@ -29,7 +29,6 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
 button:focus-visible,input:focus-visible{outline:3px solid #ffd23c;outline-offset:2px}
 button:disabled{opacity:.45}
 button.on{background:#ffd23c}
-#end{background:var(--accent);color:#fff;box-shadow:0 4px 0 #6d120d}
 #msg{flex:1 1 0;min-width:0;height:46px;overflow:hidden;font-size:17px;line-height:1.2;display:grid;align-content:center}#cards{margin-left:auto}
 #msg.long{position:fixed;z-index:7;left:50%;bottom:calc(var(--hb) + 16px);transform:translateX(-50%);width:min(620px,calc(100% - 32px));height:auto;overflow:visible;pointer-events:none;padding:13px 20px;background:#fbf6e8;color:var(--ink);border:3px solid var(--ink);border-radius:9px;box-shadow:0 4px 0 #b3a58d,0 14px 22px rgba(0,0,0,.45);font-size:17px;line-height:1.3;text-align:center}
 #setup{position:fixed;inset:0;z-index:20;background:rgba(40,20,6,.72);display:flex;overflow:auto;padding:16px}#setup[hidden],#setup label[hidden]{display:none}
@@ -60,7 +59,7 @@ button.on{background:#ffd23c}
 .go{display:flex;gap:12px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}#start{background:var(--accent);color:#fff;box-shadow:0 4px 0 #6d120d;font-size:19px;min-height:52px;flex:1}[hidden]{display:none!important}
 #act{position:absolute;left:0;right:0;bottom:18px;z-index:6;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;pointer-events:none}#act button{pointer-events:auto;font-size:18px;min-height:52px;padding:8px 20px}#act:empty{display:none}#paga{display:flex;align-items:center;gap:10px;font:400 21px Bevan,Georgia,serif!important;border:3px solid var(--ink);animation:crida 1.1s ease-in-out infinite}#paga svg{width:32px;height:32px}#paga.shake{animation:tremola .45s ease-in-out 2,crida 1.1s ease-in-out .9s infinite;background:#ffb52e}
 @keyframes crida{50%{transform:scale(1.06)}}@keyframes tremola{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
-#end.ready{outline:3px solid #ffd23c;outline-offset:1px}@media(prefers-reduced-motion:reduce){#paga,#paga.shake{animation:none}}#act button{background:#ffd23c}
+#act #end{background:var(--accent);color:#fff;font:400 21px Bevan,Georgia,serif;border:3px solid var(--ink);box-shadow:0 4px 0 #6d120d,0 12px 20px rgba(0,0,0,.4);padding:8px 26px;animation:posa .25s ease-out}@media(prefers-reduced-motion:reduce){#paga,#paga.shake,#act #end{animation:none}}#act button{background:#ffd23c}
 #hand{background:#3f6b4f;height:130px;flex:none;padding:10px 10px 8px;display:flex;gap:10px;align-items:stretch;justify-content:space-between;box-shadow:0 -4px 0 #2f523c;z-index:4}
 #hand[hidden]{display:none}
 #hand{position:relative}#see{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;box-shadow:0 4px 0 var(--edge),0 8px 20px rgba(0,0,0,.5)}#see:active{transform:translate(-50%,-47%)}.cs{--s:clamp(4px,.7vw,8px);flex:1 1 0;display:flex;justify-content:center;gap:var(--s);padding:10px 2px 5px;margin-top:-10px;min-width:0}.cs p{color:#fff;margin:auto}
@@ -84,7 +83,7 @@ button.on{background:#ffd23c}
 .garatge #cartell>div{background-color:#dccaa2}
 body.garatge{background:#1a110b}
 .garatge #bar{background:#2c1a0e;box-shadow:0 -4px 0 #422916;color:#f2dfc0}.garatge #hand{background:#22382b;box-shadow:0 -4px 0 #182a20}
-.garatge #bar button:not(.on):not(#end),.garatge .si button{background:#d9c6a0;box-shadow:0 4px 0 #7d6540}.garatge #end{background:#94241b}.garatge #bar button.on{background:#e5b338}
+.garatge #bar button:not(.on),.garatge .si button{background:#d9c6a0;box-shadow:0 4px 0 #7d6540}.garatge #act #end{background:#94241b}.garatge #bar button.on{background:#e5b338}
 .garatge #pop{background:#b99f70}.garatge #pop button:not(.on){background:#e3d2ae}.garatge .cd{filter:brightness(.86) sepia(.14)}.garatge .cd.on{filter:none}
 </style>
 </head>
@@ -133,7 +132,7 @@ body.garatge{background:#1a110b}
  <button data-v="all">Taula</button><button data-v="map">Mapa</button><button data-v="mat">El meu tauler</button>
  <div id="msg" aria-live="polite"></div>
  <button id="cards">Mostra les cartes</button>
- <button id="help">Ajuda</button><button id="undo" class="ic" aria-label="Desfer" title="Desfer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 3.200L2 10l8.500 6.800v-4.200c5.200-.3 8.300 1.700 10.300 7.400.9-7.800-2.900-12.400-10.300-12.800z" fill="#c9955a" stroke="#2c241c" stroke-width="1.700" stroke-linejoin="round"/></svg></button><button id="opt" class="ic" aria-label="Opcions" title="Opcions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.97 4.68L10.00 1.59L14.00 1.59L14.03 4.68L15.75 5.39L17.94 3.22L20.78 6.06L18.61 8.25L19.32 9.97L22.41 10.00L22.41 14.00L19.32 14.03L18.61 15.75L20.78 17.94L17.94 20.78L15.75 18.61L14.03 19.32L14.00 22.41L10.00 22.41L9.97 19.32L8.25 18.61L6.06 20.78L3.22 17.94L5.39 15.75L4.68 14.03L1.59 14.00L1.59 10.00L4.68 9.97L5.39 8.25L3.22 6.06L6.06 3.22L8.25 5.39Z" fill="#c9955a" stroke="#2c241c" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.400" fill="#fbf6e8" stroke="#2c241c" stroke-width="1.6"/></svg></button><button id="end">Acabar torn</button>
+ <button id="help">Ajuda</button><button id="undo" class="ic" aria-label="Desfer" title="Desfer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 3.200L2 10l8.500 6.800v-4.200c5.200-.3 8.300 1.700 10.300 7.400.9-7.800-2.900-12.400-10.300-12.800z" fill="#c9955a" stroke="#2c241c" stroke-width="1.700" stroke-linejoin="round"/></svg></button><button id="opt" class="ic" aria-label="Opcions" title="Opcions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.97 4.68L10.00 1.59L14.00 1.59L14.03 4.68L15.75 5.39L17.94 3.22L20.78 6.06L18.61 8.25L19.32 9.97L22.41 10.00L22.41 14.00L19.32 14.03L18.61 15.75L20.78 17.94L17.94 20.78L15.75 18.61L14.03 19.32L14.00 22.41L10.00 22.41L9.97 19.32L8.25 18.61L6.06 20.78L3.22 17.94L5.39 15.75L4.68 14.03L1.59 14.00L1.59 10.00L4.68 9.97L5.39 8.25L3.22 6.06L6.06 3.22L8.25 5.39Z" fill="#c9955a" stroke="#2c241c" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.400" fill="#fbf6e8" stroke="#2c241c" stroke-width="1.6"/></svg></button>
 </div>
 <script type="module" src="joc.js"></script>
 </body>

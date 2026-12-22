@@ -365,14 +365,14 @@ R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.aut
 const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.5,200);sc.background=new THREE.Color("#7a4d2b");
 const sky=new THREE.HemisphereLight("#fffaf0","#c9a27a",1.75);sc.add(sky);
 const sun=new THREE.DirectionalLight("#fff1d8",2);sun.position.set(6,22,-4);sun.target.position.set(14.3,0,10);sun.castShadow=true;
-Object.assign(sun.shadow.camera,{left:-18,right:18,top:16,bottom:-17,near:1,far:50});sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0006;sun.shadow.normalBias=.015;sc.add(sun,sun.target);
+Object.assign(sun.shadow.camera,{left:-18,right:18,top:16,bottom:-17,near:1,far:50});sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0003;sun.shadow.normalBias=.02;sc.add(sun,sun.target);
 // llum de garatge: una bombeta càlida penjada sobre la taula i la resta en penombra
-const bulb=new THREE.SpotLight("#ffcd94",0,0,.76,1,0);bulb.position.set(13,23,8);bulb.target.position.set(14.3,0,11);bulb.castShadow=true;bulb.visible=false;bulb.shadow.mapSize.set(2048,2048);bulb.shadow.bias=-.0004;bulb.shadow.normalBias=.02;bulb.shadow.radius=5;Object.assign(bulb.shadow.camera,{near:5,far:60});sc.add(bulb,bulb.target);
+const bulb=new THREE.SpotLight("#ffcd94",0,0,.76,1,0);bulb.position.set(13,23,8);bulb.target.position.set(14.3,0,11);bulb.castShadow=true;bulb.visible=false;bulb.shadow.mapSize.set(2048,2048);bulb.shadow.bias=-.00012;bulb.shadow.normalBias=.02;bulb.shadow.radius=3;Object.assign(bulb.shadow.camera,{near:12,far:50});sc.add(bulb,bulb.target);
 let garage=false;const LK="midlands-llum";
-function mood(on){garage=on;sky.intensity=on?.42:1.75;sky.color.set(on?"#8fa0bd":"#fffaf0");sky.groundColor.set(on?"#3a2a20":"#c9a27a");sun.visible=!on;bulb.visible=on;bulb.intensity=on?3:0;sc.background.set(on?"#1a110b":"#7a4d2b");
+function mood(on){garage=on;sky.intensity=on?.62:1.75;sky.color.set(on?"#8fa0bd":"#fffaf0");sky.groundColor.set(on?"#3a2a20":"#c9a27a");sun.visible=!on;bulb.visible=on;bulb.intensity=on?3:0;sc.background.set(on?"#1a110b":"#7a4d2b");
  metals.forEach(m=>m.envMapIntensity=on?.42:1.05);document.body.classList.toggle("garatge",on);$("llum").classList.toggle("on",on);$("llum").setAttribute("aria-pressed",on);try{localStorage.setItem(LK,on?1:0)}catch(e){}wake()}
 const tex=c=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());return t};
-const mat=(o,r=.85)=>new THREE.MeshStandardMaterial({roughness:r,...o});
+const mat=(o,r=.85)=>new THREE.MeshStandardMaterial({roughness:r,shadowSide:THREE.FrontSide,...o});
 const mesh=(g,m,cast=1)=>{const e=new THREE.Mesh(g,m);e.castShadow=!!cast;e.receiveShadow=true;return e};
 function rounded(w,h,r){const s=new THREE.Shape(),x=w/2,y=h/2;s.moveTo(-x+r,-y);s.lineTo(x-r,-y);s.quadraticCurveTo(x,-y,x,-y+r);s.lineTo(x,y-r);s.quadraticCurveTo(x,y,x-r,y);s.lineTo(-x+r,y);s.quadraticCurveTo(-x,y,-x,y-r);s.lineTo(-x,-y+r);s.quadraticCurveTo(-x,-y,-x+r,-y);return s}
 // peça de cartró amb cara i dors; queda ajaguda amb la base a y=0
@@ -488,7 +488,7 @@ function sync(){ // porta cada peça al lloc que diu la partida
     txt(g,tx`Accions`,372-(N-1)*44-28,32,Z(22),INK,"right")}}
   o.t.needsUpdate=true});
  if(turnL){turnL.material.color.set(TURN[S.debt??S.cur])}
- glow();$("msg").textContent=S.msg;$("undo").disabled=!hist.length&&!pend&&!sel3;$("end").textContent=S.over?tx`Partida acabada`:S.round>RN()?tx`Puntuar l'era`:tx`Acabar torn`;hand();drawNote();keep();wake();if(ret&&!drag&&!pend)look("all")}
+ glow();$("msg").textContent=S.msg;$("undo").disabled=!hist.length&&!pend&&!sel3;hand();drawNote();keep();wake();if(ret&&!drag&&!pend)look("all")}
 function glow(near){const k=drag?.k||S.sel,tk=T[k]?k:null,b=tk&&newAct();for(const id in hi){hi[id].visible=!!b&&!why(id,k);hi[id].material=near==id?hm[1]:hm[0]}
  if(S.debt!=null)for(const id of sellable(S.debt))hi[id].visible=true;
  gV.visible=!!tk&&canDev(k);if(gV.visible){gV.position.set(DV[S.cur].x,.013,DV[S.cur].z);gV.material=near=="dev"?hm[1]:hm[0]}
@@ -513,7 +513,12 @@ function seats(n){
  for(const[k,m]of pieces)if(/^[tl]\d/.test(k))m.visible=+k[1]<n;
  seated=n;layOR(n);MK.C=[];MK.I=[];drawMk(mg);drawInc(mg);mp.t.needsUpdate=true;
  labO.forEach((o,i)=>{o.m.visible=i<n;if(i<n){const p=OR[i];o.m.position.set(p.lx,.006,p.lz);o.m.scale.setScalar(p.ls)}});
- const w=n>2?24:18,x=n>2?8.5:14.3;Object.assign(sun.shadow.camera,{left:-w,right:w});sun.shadow.camera.updateProjectionMatrix();sun.position.x=x-8.3;sun.target.position.x=x;sun.target.updateMatrixWorld();bulb.position.x=x-1.3;bulb.target.position.x=x;bulb.angle=n>2?.92:.76}
+ const x=n>2?8.5:14.3;sun.position.x=x-8.3;sun.target.position.x=x;sun.target.updateMatrixWorld();
+ // la zona de les ombres s'ajusta a tota la taula vista des del sol: si queda curta, l'ombra d'una cantonada surt tallada
+ {const c=sun.shadow.camera,k=new THREE.OrthographicCamera(),v=new THREE.Vector3(),b=new THREE.Box3();k.position.copy(sun.position);k.lookAt(sun.target.position);k.updateMatrixWorld();
+  for(const X of[n>2?-12.4:-.8,29.8])for(const Y of[-.3,2])for(const Z of[-1,24])b.expandByPoint(v.set(X,Y,Z).applyMatrix4(k.matrixWorldInverse));
+  Object.assign(c,{left:b.min.x,right:b.max.x,bottom:b.min.y,top:b.max.y,near:Math.max(.5,-b.max.z-1),far:1-b.min.z});c.updateProjectionMatrix()}
+ bulb.position.x=x-1.3;bulb.target.position.x=x;bulb.angle=n>2?.92:.76}
 // ===== Escrit amb retolador a sobre de la fusta: a dalt els gestos, a baix les accions del torn =====
 const INKW=2860,wr=[];
 function scrawl(h,z,fn){const[c,g]=canvas(INKW,h,1.4),t=tex(c),m=new THREE.Mesh(new THREE.PlaneGeometry(INKW/100,h/100),mat({map:t,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2},.8));
@@ -636,7 +641,7 @@ $("cartell").onclick=e=>{if(e.target.closest("#ok")){S.note=null;sync()}};
 // ===== Mà de cartes =====
 const icon=k=>`<svg viewBox="0 0 24 24"><use href="#ic-${k}"/></svg>`;
 function hand(){const h=S.hand[S.cur],w=$("hand"),open=true;$("cards").textContent=shown?tx`Tapa les cartes`:tx`Mostra les cartes`;w.hidden=false;
- $("act").innerHTML=S.due&&!pend?`<button id="paga"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="17" rx="9" ry="4.500" fill="#c98f22" stroke="#2c241c" stroke-width="1.500"/><ellipse cx="12" cy="12.500" rx="9" ry="4.500" fill="#e6b647" stroke="#2c241c" stroke-width="1.500"/><ellipse cx="12" cy="8" rx="9" ry="4.500" fill="#f2c84f" stroke="#2c241c" stroke-width="1.500"/></svg>${tx`Paga £${S.due}`}</button>`:(pend?.btns||[]).map((b,i)=>`<button data-b="${i}">${b[0]}</button>`).join("");$("end").classList.toggle("ready",!S.over&&!S.due&&!pend&&S.debt==null&&(S.act>=acts()||S.round>RN()));
+ $("act").innerHTML=S.due&&!pend?`<button id="paga"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="17" rx="9" ry="4.500" fill="#c98f22" stroke="#2c241c" stroke-width="1.500"/><ellipse cx="12" cy="12.500" rx="9" ry="4.500" fill="#e6b647" stroke="#2c241c" stroke-width="1.500"/><ellipse cx="12" cy="8" rx="9" ry="4.500" fill="#f2c84f" stroke="#2c241c" stroke-width="1.500"/></svg>${tx`Paga £${S.due}`}</button>`:(pend?.btns||[]).map((b,i)=>`<button data-b="${i}">${b[0]}</button>`).join("")||fi();
  if(!open){w.innerHTML="";return}
  if(!shown){w.innerHTML=`<div class="cs" aria-hidden="true">${h.map(()=>`<i class="cd bk"><svg viewBox="0 0 24 24"><use href="#ic-ferro"/></svg></i>`).join("")}</div><div class="si" style="visibility:hidden"></div><button id="see">${tx`${esc(nom(S.cur))}: destapa les teves cartes`}</button>`;return}
  const left=S.round>RN()||S.over?0:acts()-S.act;
@@ -645,7 +650,13 @@ function hand(){const h=S.hand[S.cur],w=$("hand"),open=true;$("cards").textConte
   const ics=W?(c=="WL"?"":KS.map(icon).join("")):L1?[...new Set(C[k][4].join("/").split("/"))].map(icon).join(""):k.split("/").map(icon).join("");
   return `<button class="cd${on?" on":""}${no?" no":""}${!W&&!L1&&!k.includes("/")?" big":""}" data-i="${i}" style="--g:${col}"><b style="--l:${Math.max(7,...nm.split(/[ -]/).map(x=>x.length))}">${nm}</b><span>${ics||tx`Comodí`}</span></button>`}).join("")||"<p>"+tx`No et queden cartes.`+"</p>"}</div><div class="si"><span>${left?tx`Accions: ${left}`:tx`Cap acció pendent`} <br>${tx`Ronda ${Math.min(RN(),S.round)} de ${RN()}`}</span><button id="pas" ${left?"":"disabled"}>${tx`Passar`}</button><button id="sco" ${left?"":"disabled"}>${tx`Explorar`}</button></div>`}
 $("hand").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id=="see"){shown=true;return say(pend?.card?tx`Tria la carta que gastes.`:S.msg)}if(b.id=="pas")return pass();if(b.id=="sco")return scout();if(b.dataset.i)play(+b.dataset.i)};
-$("act").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id=="paga")return pay2();const f=pend.btns[+b.dataset.b][1];pend=null;f()};
+// botó de tancar el torn: només surt quan ja no queda res per fer ni per pagar
+let fiT=0;
+function fi(){const ok=!pend&&!sel3&&!S.due&&S.debt==null&&(S.over||S.round>RN()||S.act>=acts()||!S.hand[S.cur].length);if(!ok){fiT=0;return ""}
+ fiT||=performance.now();return `<button id="end">${S.over?tx`Partida nova`:S.round>RN()?tx`Puntuar l'era`:tx`Acabar torn`}</button>`}
+$("act").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id=="paga")return pay2();
+ // acaba de sortir on hi havia el de pagar: un segon toc involuntari no ha de tancar el torn
+ if(b.id=="end")return performance.now()-fiT<800?0:S.over?setup():endTurn();const f=pend.btns[+b.dataset.b][1];pend=null;f()};
 $("cards").onclick=()=>{shown=!shown;selc=null;sel3=null;sync()};
 // ===== Botons =====
 // Idioma: els textos de la pàgina es canvien a l'instant; els impresos al tauler, en tornar a obrir la taula
@@ -672,7 +683,6 @@ addEventListener("pointercancel",()=>{tapB=null});
 addEventListener("pointerup",v=>{const t=tapB;tapB=null;if(!t||t.id!=v.pointerId||Math.hypot(v.clientX-t.x,v.clientY-t.y)>14)return;
  const b=document.elementFromPoint(v.clientX,v.clientY)?.closest("#hand button,#bar button,#act button,#cartell button");if(b&&!b.disabled&&keyB(b)==t.k){tapT=performance.now();b.click()}});
 $("undo").onclick=()=>{if(pend||sel3){pend=null;sel3=null;return say(tx`Has cancel·lat l'acció.`)}if(hist.length){const c=S.cur;S=JSON.parse(hist.pop());selc=null;sel3=null;if(S.cur!=c)shown=false;sync()}};
-$("end").onclick=endTurn;
 let setN=2;const NK="midlands-noms",setNames=()=>{try{return JSON.parse(localStorage.getItem(NK))||[]}catch(e){return[]}};
 function setup(first){let old=[];try{old=S.names.some(n=>!DEF.test(n))?S.names:[]}catch(e){}const last=setNames();setN=first?2:S.n;
  [0,1,2,3].forEach(i=>{const v=old[i]||last[i]||"";$("nom"+i).value=DEF.test(v)?"":v});$("cancel").hidden=!!first;$("pop").hidden=true;drawSetup();$("setup").hidden=false}
