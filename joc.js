@@ -384,16 +384,10 @@ const G={C:cube(),coin:new THREE.CylinderGeometry(.36,.36,.075,28),mer:new THREE
 for(const k of["coin","mer"])G[k].rotateY(Math.PI/2);
 const cm={C:wood1("#34333a","rgba(8,8,12,.75)","rgba(140,138,150,.42)",.55),I:wood1("#e8742a","rgba(140,52,8,.55)","rgba(255,190,120,.55)",.6)};let bm;
 const coinM={};
-function coinMat(v){if(coinM[v])return coinM[v];if(!room)light();const[f,e,k]={15:["#f0bd45","#d9a02e","#5d3c06"],5:["#dc8a55","#c06f3c","#4d200a"],1:["#dfe0e0","#c2c5c8","#34383d"]}[v];
- // relleu: vora alta amb perles, cercle interior i xifra; ratlles fines de metall girat
- const[c,g]=canvas(100,100,3),[b,h]=canvas(100,100,3);sd=41;g.fillStyle=f;g.fillRect(0,0,100,100);h.fillStyle="#707070";h.fillRect(0,0,100,100);
- for(let i=2;i<50;i+=.7){g.strokeStyle=rnd()<.5?"rgba(255,255,255,.10)":"rgba(0,0,0,.07)";g.lineWidth=.6;g.beginPath();g.arc(50,50,i,0,7);g.stroke()}
- noise(g,100,100,26,(g,x,y)=>{g.strokeStyle="rgba(255,255,255,.16)";g.lineWidth=.35;g.beginPath();g.moveTo(x,y);g.lineTo(x+rnd()*16-8,y+rnd()*16-8);g.stroke()});
- const ring=(q,R1,w,st)=>{q.beginPath();q.arc(50,50,R1,0,7);q.strokeStyle=st;q.lineWidth=w;q.stroke()};ring(h,47,6,"#fff");ring(g,43,1.6,k+"88");ring(h,34,1.6,"#d8d8d8");ring(g,34,1,k+"77");
- for(let i=0;i<36;i++){const a=i*Math.PI/18,x=50+39*Math.cos(a),y=50+39*Math.sin(a);h.fillStyle="#f4f4f4";h.beginPath();h.arc(x,y,1.5,0,7);h.fill();g.fillStyle=k+"55";g.beginPath();g.arc(x+.5,y+.6,1.4,0,7);g.fill()}
- h.shadowColor="#fff";h.shadowBlur=3;txt(h,v,50,53,B(38),"#fff");txt(g,v,50.8,54,B(38),"rgba(255,255,255,.55)");txt(g,v,50,53,B(38),k);
- const[z,y]=canvas(256,16,1);y.fillStyle="#fff";y.fillRect(0,0,256,16);y.fillStyle="#222";for(let i=0;i<256;i+=4)y.fillRect(i,0,2,16);
- const t=metal({map:tex(c),bumpMap:grey(b),bumpScale:2.2},.3);return coinM[v]=[metal({color:e,bumpMap:grey(z),bumpScale:1.5},.38),t,t]}
+function coinMat(v){if(coinM[v])return coinM[v];if(!room)light();const[f,e,k]={15:["#f0bd45","#d9a02e","#5d3c06"],5:["#dc8a55","#c06f3c","#4d200a"],1:["#cfd6de","#aab3bd","#2c3138"]}[v];
+ // metall llis i setinat: només una vora i la xifra
+ const[c,g]=canvas(100,100,3);g.fillStyle=f;g.fillRect(0,0,100,100);{const q=g.createLinearGradient(10,5,90,95);[[0,"rgba(255,255,255,.5)"],[.32,"rgba(255,255,255,.08)"],[.5,"rgba(255,255,255,.42)"],[.62,"rgba(255,255,255,0)"],[1,"rgba(0,0,0,.24)"]].forEach(x=>q.addColorStop(...x));g.fillStyle=q;g.fillRect(0,0,100,100)}g.beginPath();g.arc(50,50,40,0,7);g.strokeStyle=k+"99";g.lineWidth=2.5;g.stroke();txt(g,v,50,53,B(42),k);
+ const t=metal({map:tex(c),metalness:.6,envMapIntensity:1.15},.42);return coinM[v]=[metal({color:e,metalness:.6,envMapIntensity:1.15},.42),t,t]}
 const gL=slab(.53,.3,.07,.04),lm=[];let discs=[];
 const merM={};
 function merMat(i){if(merM[i])return merM[i];const v=SELL[i],[c,g]=canvas(100,100,2);g.fillStyle="#f1e5c3";g.fillRect(0,0,100,100);g.beginPath();g.arc(50,50,45,0,7);g.strokeStyle="#6d5530";g.lineWidth=7;g.stroke();
