@@ -31,9 +31,11 @@ function art(cOn,rOn){sd=11;
   if(rnd()<.4)for(let i=1;i<6;i++)s+=`<path d="M${X+i*w/6} ${Y+20}l0 ${h-40}" stroke="#a9bb6c" stroke-width="2" opacity=".7"/>`}
  s+=`<path d="M-20 1010C120 1040 60 1200 230 1290S250 1500 330 1620 400 1850 330 2020" fill="none" stroke="#fff" stroke-width="40"/><path d="M-20 1010C120 1040 60 1200 230 1290S250 1500 330 1620 400 1850 330 2020" fill="none" stroke="#8cc4dd" stroke-width="30"/>`;
  // connexions
- let c="",r="";L.forEach((l,i)=>{const[a,b,t]=l,[x1,y1]=pos[a],[x2,y2]=pos[b],k=bend(l,i),qx=(x1+x2)/2-(y2-y1)*k,qy=(y1+y2)/2+(x2-x1)*k,z=l[4]&&pos[l[4]],d=(z?`M${z[0]} ${z[1]}L${x1/4+qx/2+x2/4} ${y1/4+qy/2+y2/4}`:"")+`M${x1} ${y1}Q${qx} ${qy} ${x2} ${y2}`;
-  if(t!="r")c+=`<path d="${d}" stroke="#fbf6e8" stroke-width="28"/><path d="${d}" stroke="#2c6f9e" stroke-width="20"/><path d="${d}" stroke="#7fc0e0" stroke-width="12"/>`;
-  if(t!="c"){const o=t=="b"?' transform="translate(17 -17)"':"";r+=`<g${o}><path d="${d}" stroke="#fbf6e8" stroke-width="20"/><path d="${d}" stroke="#6b4425" stroke-width="16" stroke-dasharray="5 9"/><path d="${d}" stroke="#2c241c" stroke-width="8"/><path d="${d}" stroke="#d9cfb8" stroke-width="4"/></g>`}});
+ // canal i via corren de costat: cadascun es desplaça en perpendicular al traçat
+ let c="",r="";L.forEach((l,i)=>{const[a,b,t]=l,[x1,y1]=pos[a],[x2,y2]=pos[b],k=bend(l,i),qx=(x1+x2)/2-(y2-y1)*k,qy=(y1+y2)/2+(x2-x1)*k,z=l[4]&&pos[l[4]],mx=x1/4+qx/2+x2/4,my=y1/4+qy/2+y2/4;
+  for(const[d,dx,dy]of[...(z?[[`M${z[0]} ${z[1]}L${mx} ${my}`,mx-z[0],my-z[1]]]:[]),[`M${x1} ${y1}Q${qx} ${qy} ${x2} ${y2}`,x2-x1,y2-y1]]){let nx=-dy/Math.hypot(dx,dy),ny=dx/Math.hypot(dx,dy);if(nx<-.3||Math.abs(nx)<=.3&&ny>0){nx=-nx;ny=-ny}const g=q=>t=="b"?` transform="translate(${nx*q} ${ny*q})"`:"";
+   if(t!="r")c+=`<g${g(-11)}><path d="${d}" stroke="#fbf6e8" stroke-width="28"/><path d="${d}" stroke="#2c6f9e" stroke-width="20"/><path d="${d}" stroke="#7fc0e0" stroke-width="12"/></g>`;
+   if(t!="c")r+=`<g${g(12)}><path d="${d}" stroke="#fbf6e8" stroke-width="20"/><path d="${d}" stroke="#6b4425" stroke-width="16" stroke-dasharray="5 9"/><path d="${d}" stroke="#2c241c" stroke-width="8"/><path d="${d}" stroke="#d9cfb8" stroke-width="4"/></g>`}});
  s+=`<g fill="none">${cOn?c:""}${rOn?r:""}</g>`;
  // arbres i turons
  const free=(x,y,m)=>!Object.values(pos).some(p=>Math.abs(p[0]-x)<m&&Math.abs(p[1]-y)<m+10);
@@ -276,7 +278,7 @@ function drawInc(g){g.fillStyle=INK;g.fillRect(0,1984,1700,256);rr(g,14,1996,167
 // lloc de cada enllaç: el tram de la connexió que queda lliure entre les dues ciutats
 const E=[];
 function layLinks(){const bx=[...Object.values(C).map(c=>[c[1],c[2],102,(40+Math.ceil(c[4].length/2)*98)/2]),...Object.values(P).map(c=>[c[1],c[2],79,c[5]?84:74]),...Object.values(F).map(c=>[c[0],c[1],56,56])];
- L.forEach((l,i)=>{const[a,b,t]=l,[x1,y1]=pos[a],[x2,y2]=pos[b],k=bend(l,i),qx=(x1+x2)/2-(y2-y1)*k,qy=(y1+y2)/2+(x2-x1)*k,at=u=>[(1-u)**2*x1+2*u*(1-u)*qx+u*u*x2+(t=="b"?6:0),(1-u)**2*y1+2*u*(1-u)*qy+u*u*y2-(t=="b"?6:0)];
+ L.forEach((l,i)=>{const[a,b,t]=l,[x1,y1]=pos[a],[x2,y2]=pos[b],k=bend(l,i),qx=(x1+x2)/2-(y2-y1)*k,qy=(y1+y2)/2+(x2-x1)*k,at=u=>[(1-u)**2*x1+2*u*(1-u)*qx+u*u*x2+0,(1-u)**2*y1+2*u*(1-u)*qy+u*u*y2-0];
   let best=[.5,.5],run=null;for(let u=0;u<=1.001;u+=.01){const[x,y]=at(u),fr=!bx.some(q=>Math.abs(x-q[0])<q[2]&&Math.abs(y-q[1])<q[3]);if(fr){run??=u;if(u-run>best[1]-best[0])best=[run,u]}else run=null}
   const m=(best[0]+best[1])/2,[x,y]=at(m),[p,q]=at(m-.01),[v,w]=at(m+.01);let g=-Math.atan2(w-q,v-p);if(g>Math.PI/2)g-=Math.PI;if(g<=-Math.PI/2)g+=Math.PI;E[i]={x:x/100,z:y/100,a:g}})}
 function linkFace(q,rail){const[c,g]=canvas(120,66,2);g.fillStyle=rail?"#d9d2c2":"#8cc8e6";g.fillRect(0,0,120,66);
