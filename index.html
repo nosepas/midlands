@@ -15,21 +15,22 @@
 @font-face{font-family:Retol;src:url(rotulador.woff2) format("woff2")}
 @font-face{font-family:Zilla;font-weight:500;src:url(zilla500.woff2) format("woff2")}
 @font-face{font-family:Zilla;font-weight:700;src:url(zilla700.woff2) format("woff2")}
-:root{color-scheme:light;--ink:#2c241c;--card:#fbf6e8;--edge:#b89b6c;--accent:#b3261e}
+:root{color-scheme:light;--ink:#2c241c;--card:#fbf6e8;--edge:#b89b6c;--accent:#b3261e;--hb:186px}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#8a5a34;color:var(--ink);font:500 16px/1.35 Zilla,Georgia,serif}
 body{display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #stage{position:relative;flex:1;min-height:0}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;text-align:center;padding:20px}
-#bar{position:relative;z-index:5;background:#5b381d;color:#fff;padding:8px 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;box-shadow:0 -4px 0 #7d5230}
+#bar{position:relative;z-index:5;background:#5b381d;color:#fff;padding:0 10px 3px;display:flex;gap:8px;align-items:center;height:56px;flex:none;box-shadow:0 -4px 0 #7d5230}#bar button{white-space:nowrap;flex:none}
 button{font:700 16px Zilla,Georgia,serif;min-height:44px;padding:6px 14px;border:0;border-radius:7px;background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--edge);touch-action:manipulation}
 button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
 button:focus-visible,input:focus-visible{outline:3px solid #ffd23c;outline-offset:2px}
 button:disabled{opacity:.45}
 button.on{background:#ffd23c}
 #end{background:var(--accent);color:#fff;box-shadow:0 4px 0 #6d120d}
-#msg{flex:1 1 220px;font-size:17px;line-height:1.25;min-height:42px;display:flex;align-items:center}
+#msg{flex:1 1 0;min-width:0;height:46px;overflow:hidden;font-size:17px;line-height:1.2;display:grid;align-content:center}#cards{margin-left:auto}
+#msg.long{position:fixed;z-index:7;left:50%;bottom:calc(var(--hb) + 16px);transform:translateX(-50%);width:min(620px,calc(100% - 32px));height:auto;overflow:visible;pointer-events:none;padding:13px 20px;background:#fbf6e8;color:var(--ink);border:3px solid var(--ink);border-radius:9px;box-shadow:0 4px 0 #b3a58d,0 14px 22px rgba(0,0,0,.45);font-size:17px;line-height:1.3;text-align:center}
 #setup{position:fixed;inset:0;z-index:20;background:rgba(40,20,6,.72);display:flex;overflow:auto;padding:16px}#setup[hidden],#setup label[hidden]{display:none}
 #form{margin:auto;width:min(460px,100%);background:var(--card);border:4px solid var(--ink);border-radius:12px;padding:22px;box-shadow:0 9px 0 var(--edge),0 24px 40px rgba(0,0,0,.5)}
 #form h1{font:400 32px/1.1 Bevan,Georgia,serif;margin:0 0 14px}#form p{margin:16px 0 8px;font-weight:700;font-size:18px}
@@ -39,17 +40,28 @@ button.on{background:#ffd23c}
 #ajuda dl{margin:0;display:grid;grid-template-columns:190px 1fr;font-size:17px}#ajuda dt,#ajuda dd{margin:0;padding:8px 0;border-top:1px solid #d9c9a0}#ajuda dt{font-weight:700;padding-right:14px}
 #hok{background:var(--accent);color:#fff;box-shadow:0 4px 0 #6d120d;width:100%;margin-top:18px;min-height:50px;font-size:18px}
 @media(max-width:560px){#ajuda dl{grid-template-columns:1fr}#ajuda dd{border:0;padding-top:0}#ajuda dt{padding-bottom:2px}}
+.ic{padding:4px 11px;display:grid;place-items:center;min-width:54px}.ic svg{width:32px;height:32px;display:block}
+.flags{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.flags button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px 6px;font-size:15px;background:#efe2bd}.flags button.on{background:#ffd23c}.flags svg{width:48px;height:32px;border:2px solid var(--ink);border-radius:4px;display:block}
+#cartell{position:fixed;inset:0;z-index:15;background:rgba(40,20,6,.45);display:grid;place-items:center;padding:16px;overflow:auto}
+#cartell>div{width:min(560px,100%);background:var(--card);border:4px solid var(--ink);border-radius:12px;padding:0 26px 24px;box-shadow:0 7px 0 #b3a58d,0 9px 0 #8f7a50,0 26px 44px rgba(0,0,0,.55);animation:posa .28s ease-out;background-image:repeating-linear-gradient(0deg,rgba(70,45,15,.045) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(70,45,15,.035) 0 1px,transparent 1px 3px)}
+@keyframes posa{from{transform:translateY(-26px) scale(1.05);opacity:0}}@media(prefers-reduced-motion:reduce){#cartell>div{animation:none}}
+#cartell h1{margin:-24px -8px 20px;text-align:center;font:400 27px/1.15 Bevan,Georgia,serif;color:#fff}#cartell h1 span{display:inline-block;background:#96303a;border:4px solid var(--ink);padding:10px 42px 11px;clip-path:none;border-radius:4px;box-shadow:0 5px 0 rgba(44,36,28,.35)}
+#cartell table{width:100%;border-collapse:separate;border-spacing:0 7px;font-size:20px}#cartell thead th{font-size:15px;font-weight:700;text-align:right;padding:0 14px 0 0;color:#6b5a3e}
+#cartell tbody th,#cartell tbody td{background:var(--d);border:solid var(--c);border-width:3px 0;padding:9px 14px 9px 0;height:52px}#cartell tbody th{text-align:left;font-weight:700;border-left-width:3px;border-radius:8px 0 0 8px;padding:0}#cartell tbody td{text-align:right;font:400 20px Bevan,Georgia,serif}#cartell tbody td:last-child{border-right-width:3px;border-radius:0 8px 8px 0}
+#cartell i{display:inline-grid;place-items:center;width:42px;height:46px;margin-right:12px;background:var(--c);color:#fff;font:400 19px Bevan,Georgia,serif;vertical-align:middle}
+#cartell p{margin:14px 0 18px;font-size:19px;text-align:center;font-weight:700}#ok{display:block;margin:auto;min-width:180px;min-height:54px;font:400 22px Bevan,Georgia,serif;background:var(--accent);color:#fff;box-shadow:0 4px 0 #6d120d}
+.bk{background:#2f6f5e!important;border-color:#fffdf6!important;align-items:center!important;justify-content:center!important;box-shadow:0 2px 0 #c4b592,0 5px 8px rgba(0,0,0,.35)}.bk::before{content:"";position:absolute;inset:6px;border:2px solid #f3cf6a;border-radius:4px}.bk svg{width:44px!important;height:44px!important;opacity:.85}
 .ns{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.ns button{font:400 26px Bevan,Georgia,serif;min-height:60px;background:#efe2bd}.ns button.on{background:#ffd23c}
 #form label{display:flex;margin-bottom:10px}#cancel{background:#efe2bd}
 #form i{flex:none;width:48px;display:grid;place-items:center;background:var(--c);color:#fff;font:400 21px Bevan,Georgia,serif;border-radius:8px 0 0 8px}
 #form input{flex:1;min-width:0;min-height:50px;font:700 19px Zilla,Georgia,serif;padding:4px 14px;border:3px solid var(--c);border-left:0;border-radius:0 8px 8px 0;background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text}
 #form #introL{align-items:center;gap:10px;min-height:44px;margin:4px 0 0;font-size:16px}#form #introL input{flex:none;width:24px;height:24px;min-height:0;accent-color:var(--accent)}
 .go{display:flex;gap:12px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}#start{background:var(--accent);color:#fff;box-shadow:0 4px 0 #6d120d;font-size:19px;min-height:52px;flex:1}[hidden]{display:none!important}
-#act{display:flex;gap:8px;flex-wrap:wrap}#act button{background:#ffd23c}
-#hand{background:#3f6b4f;padding:14px 10px 10px;display:flex;gap:10px;align-items:stretch;justify-content:space-between;box-shadow:0 -4px 0 #2f523c;z-index:4}
+#act{position:absolute;left:0;right:0;bottom:18px;z-index:6;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;pointer-events:none}#act button{pointer-events:auto;font-size:18px;min-height:52px;padding:8px 20px}#act:empty{display:none}#act button{background:#ffd23c}
+#hand{background:#3f6b4f;height:130px;flex:none;padding:10px 10px 8px;display:flex;gap:10px;align-items:stretch;justify-content:space-between;box-shadow:0 -4px 0 #2f523c;z-index:4}
 #hand[hidden]{display:none}
-#see{margin:6px auto}.cs{flex:1 1 0;display:flex;justify-content:center;gap:clamp(4px,.7vw,8px);padding:10px 2px 5px;margin-top:-10px;min-width:0}.cs p{color:#fff;margin:auto}
-.cd{flex:1 1 0;min-width:0;max-width:128px;container-type:inline-size;height:104px;padding:0;overflow:hidden;display:flex;flex-direction:column;border:2px solid var(--ink);background:var(--card)}
+#hand{position:relative}#see{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;box-shadow:0 4px 0 var(--edge),0 8px 20px rgba(0,0,0,.5)}#see:active{transform:translate(-50%,-47%)}.cs{--s:clamp(4px,.7vw,8px);flex:1 1 0;display:flex;justify-content:center;gap:var(--s);padding:10px 2px 5px;margin-top:-10px;min-width:0}.cs p{color:#fff;margin:auto}
+.cd{flex:none;width:min(128px,calc((100% - 7*var(--s))/8));container-type:inline-size;height:104px;padding:0;overflow:hidden;display:flex;flex-direction:column;border:2px solid var(--ink);background:var(--card)}
 .cd{position:relative;border-radius:9px;border-color:#fffdf6;outline:1px solid #6b5a42;box-shadow:0 1px 0 #cfc2a4,0 2px 0 #fffaf0,0 3px 0 #c4b592,0 6px 9px rgba(0,0,0,.42)}
 .cd::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:7px;background:linear-gradient(125deg,rgba(255,255,255,.26),rgba(255,255,255,0) 40%,rgba(60,35,10,.08)),repeating-linear-gradient(0deg,rgba(70,45,15,.055) 0 1px,transparent 1px 2.5px),repeating-linear-gradient(90deg,rgba(70,45,15,.045) 0 1px,transparent 1px 2.5px)}
 .cd b{background:var(--g);color:#fff;font:400 13px/1.15 Bevan,Georgia,serif;font-size:min(14px,calc(122cqi / var(--l)));padding:5px 2px;min-height:40px;display:flex;align-items:center;justify-content:center}
@@ -57,14 +69,16 @@ button.on{background:#ffd23c}
 .cd.on{background:#fff3b8;transform:translateY(-9px);outline:4px solid #ffd23c}.cd.no{opacity:.38}
 .si{flex:none;display:flex;flex-direction:column;gap:5px;color:#fff;font-size:14px;line-height:1.2;width:112px}.si button{min-height:34px;padding:2px 8px;font-size:15px}
 #see{background:#ffd23c;font-size:18px}
-@media(max-width:900px){#hand{flex-direction:column;gap:6px}.cs{flex:none}.si{width:auto;flex-direction:row;align-items:center;justify-content:flex-end;gap:10px}.si span{margin-right:auto}.si br{display:none}.si span{word-spacing:1px}.si button{min-height:40px;min-width:110px}}
-@media(max-width:600px){.cs{overflow-x:auto;justify-content:flex-start}.cd{flex:0 0 88px}}
+@media(max-width:1100px){#bar button:not(.ic){padding:6px 10px;font-size:15px}#bar{gap:6px}.ic{padding:4px 8px;min-width:48px}}
+@media(max-width:900px){#bar{flex-wrap:wrap;height:88px;align-content:center;gap:2px 6px;justify-content:space-between}#msg{order:-1;flex:1 0 100%;height:30px}:root{--hb:266px}#hand{flex-direction:column;gap:6px;height:178px}.cs{flex:none}.si{width:auto;flex-direction:row;align-items:center;justify-content:flex-end;gap:10px}.si span{margin-right:auto}.si br{display:none}.si span{word-spacing:1px}.si button{min-height:40px;min-width:110px}}
+@media(max-width:600px){.cs{overflow-x:auto;justify-content:flex-start}.cd{width:88px}#bar{height:auto}}
 #pop{position:absolute;z-index:6;right:12px;bottom:12px;width:min(350px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:#e6d3a8;border:3px solid var(--ink);border-radius:8px;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px;box-shadow:0 14px 20px rgba(0,0,0,.45)}
 #pop[hidden]{display:none}
 #pop label,#pop p,#pop .w{grid-column:1/-1;margin:0}
 #pop label{display:flex;align-items:center;gap:10px;min-height:36px}
 #pop input{flex:1;min-width:0;accent-color:var(--accent);font:500 16px Zilla,Georgia,serif}
 #pop input:not([type=range]){min-height:44px;padding:4px 10px;border:2px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}
+.garatge #cartell>div{background-color:#dccaa2}
 body.garatge{background:#1a110b}
 .garatge #bar{background:#2c1a0e;box-shadow:0 -4px 0 #422916;color:#f2dfc0}.garatge #hand{background:#22382b;box-shadow:0 -4px 0 #182a20}
 .garatge #bar button:not(.on):not(#end),.garatge .si button{background:#d9c6a0;box-shadow:0 4px 0 #7d6540}.garatge #end{background:#94241b}.garatge #bar button.on{background:#e5b338}
@@ -80,8 +94,9 @@ body.garatge{background:#1a110b}
 <symbol id="ic-ceramica" viewBox="0 0 24 24"><path d="M9 2h6l-1 4c5 2 5.500 8 3 12l-2 4H9l-2-4C4.500 14 5 8 10 6z" fill="#2f6fb5" stroke="#2c241c" stroke-width="1.2"/><path d="M5.800 11h12.400M6.300 15h11.400" stroke="#fff" stroke-width="1.400"/></symbol>
 <symbol id="ic-manuf" viewBox="0 0 24 24"><path d="M2 8l10-5 10 5v10l-10 5-10-5z" fill="#c9955a" stroke="#2c241c" stroke-width="1.2"/><path d="M2 8l10 5 10-5M12 13v10" fill="none" stroke="#2c241c" stroke-width="1.2"/><path d="M7 5.500l10 5v4" fill="none" stroke="#7a4b86" stroke-width="2.400"/></symbol>
 </defs></svg>
-<div id="stage"><div id="load">S'està parant la taula…</div><canvas id="cv" aria-label="Taula de joc"></canvas>
+<div id="stage"><div id="load">S'està parant la taula…</div><canvas id="cv" aria-label="Taula de joc"></canvas><div id="act"></div>
 <div id="pop" hidden>
+ <div class="flags w" role="group" aria-label="Idioma"></div>
  <button id="new" class="w">Partida nova</button>
  <button id="lc" class="on">Canals</button><button id="lr" class="on">Ferrocarrils</button>
  <button id="llum" class="w" aria-pressed="false">Llum de garatge</button>
@@ -93,6 +108,7 @@ body.garatge{background:#1a110b}
 </div></div>
 <div id="setup" hidden role="dialog" aria-modal="true" aria-labelledby="st"><form id="form">
   <h1 id="st">Partida nova</h1>
+  <div class="flags" role="group" aria-label="Idioma"></div>
   <p>Quants jugadors sou?</p>
   <div class="ns"><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button></div>
   <p>Com us dieu?</p>
@@ -103,17 +119,18 @@ body.garatge{background:#1a110b}
   <label id="introL" for="intro"><input type="checkbox" id="intro"><span>Partida curta d'introducció, només amb l'Era dels Canals</span></label>
   <div class="go"><button type="button" id="cancel">Cancel·la</button><button id="start">Comença la partida</button></div>
 </form></div>
+<div id="cartell" hidden></div>
 <div id="ajuda" hidden role="dialog" aria-modal="true" aria-labelledby="ht"><div><h1 id="ht">Com es juga amb els dits</h1>
 <h2>Moure la vista</h2><dl><dt>Un dit</dt><dd>Arrossega peces. No mou mai la vista.</dd><dt>Dos dits</dt><dd>Mouen la vista. Si els separes, t'hi acostes; si els ajuntes, te n'allunyes.</dd><dt>Tres dits</dt><dd>Cap amunt o cap avall, canvien la inclinació de la taula.</dd><dt>Taula, Mapa i El meu tauler</dt><dd>Porten la vista directament a cada lloc.</dd></dl>
 <h2>Fer una acció</h2><dl><dt>Construir</dt><dd>Arrossega una fitxa del teu tauler fins a una casella groga. En arribar al mapa, la vista s'hi acosta.</dd><dt>Posar un enllaç</dt><dd>Arrossega'l de la teva pila fins a un tram groc.</dd><dt>Repensar-s'hi</dt><dd>Sense deixar anar la peça, torna al teu tauler o baixa fins a les cartes. La vista hi torna i la pots deixar allà.</dd><dt>Vendre</dt><dd>Arrossega un barril fins a la fàbrica. Per vendre'n més d'una, posa tots els barrils i tria la carta al final, o continua venent després amb la mateixa carta.</dd><dt>Desenvolupar</dt><dd>Arrossega la fitxa fins al requadre «Deixa-la aquí» del teu tauler.</dd><dt>Demanar un préstec</dt><dd>Arrossega les £30 del banc fins al teu tauler.</dd><dt>Passar o explorar</dt><dd>Prem els botons que hi ha al costat de les cartes.</dd></dl>
-<h2>Acabar la jugada</h2><dl><dt>Triar la carta</dt><dd>La peça queda marcada en vermell fins que toques la carta que gastes.</dd><dt>Pagar</dt><dd>Arrossega els diners fins al costat del teu personatge, o toca'ls.</dd><dt>Desfer</dt><dd>Cancel·la l'acció pendent o torna una jugada enrere.</dd><dt>Veure què és una cosa</dt><dd>Toca una ciutat, un mercat o una fitxa i en surt l'explicació a baix.</dd></dl>
+<h2>Acabar la jugada</h2><dl><dt>Triar la carta</dt><dd>La peça queda marcada en vermell fins que toques la carta que gastes.</dd><dt>Pagar</dt><dd>Arrossega els diners fins al costat del teu personatge, o toca'ls.</dd><dt>Desfer (la fletxa)</dt><dd>Cancel·la l'acció pendent o torna una jugada enrere.</dd><dt>Veure què és una cosa</dt><dd>Toca una ciutat, un mercat o una fitxa i en surt l'explicació a baix.</dd></dl>
 <button id="hok">Entesos</button></div></div>
-<div id="hand" hidden></div>
+<div id="hand"></div>
 <div id="bar">
  <button data-v="all">Taula</button><button data-v="map">Mapa</button><button data-v="mat">El meu tauler</button>
- <div id="msg" aria-live="polite"></div><div id="act"></div>
+ <div id="msg" aria-live="polite"></div>
  <button id="cards">Mostra les cartes</button>
- <button id="help">Ajuda</button><button id="undo">Desfer</button><button id="opt">Opcions</button><button id="end">Acabar torn</button>
+ <button id="help">Ajuda</button><button id="undo" class="ic" aria-label="Desfer" title="Desfer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 3.200L2 10l8.500 6.800v-4.200c5.200-.3 8.300 1.700 10.300 7.400.9-7.800-2.900-12.400-10.300-12.800z" fill="#c9955a" stroke="#2c241c" stroke-width="1.700" stroke-linejoin="round"/></svg></button><button id="opt" class="ic" aria-label="Opcions" title="Opcions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.97 4.68L10.00 1.59L14.00 1.59L14.03 4.68L15.75 5.39L17.94 3.22L20.78 6.06L18.61 8.25L19.32 9.97L22.41 10.00L22.41 14.00L19.32 14.03L18.61 15.75L20.78 17.94L17.94 20.78L15.75 18.61L14.03 19.32L14.00 22.41L10.00 22.41L9.97 19.32L8.25 18.61L6.06 20.78L3.22 17.94L5.39 15.75L4.68 14.03L1.59 14.00L1.59 10.00L4.68 9.97L5.39 8.25L3.22 6.06L6.06 3.22L8.25 5.39Z" fill="#c9955a" stroke="#2c241c" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.400" fill="#fbf6e8" stroke="#2c241c" stroke-width="1.6"/></svg></button><button id="end">Acabar torn</button>
 </div>
 <script type="module" src="joc.js"></script>
 </body>
