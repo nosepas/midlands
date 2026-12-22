@@ -47,7 +47,7 @@ function art(cOn,rOn){sd=11;
    :`<ellipse cx="${x+4}" cy="${y+13}" rx="13" ry="5" fill="#5d7a38" opacity=".5"/><path d="M${x-2} ${y}h4v13h-4z" fill="#6b4425"/><circle cx="${x}" cy="${y-5}" r="12" fill="#4f8040"/><circle cx="${x-4}" cy="${y-9}" r="6" fill="#79a552"/>`}
  s+=`<path d="M150 52H730L710 90 730 128H150L170 90Z" fill="#96303a" stroke="#2c241c" stroke-width="4"/>`;
  // plecs del tauler i marc
- s+=`<g fill="none"><path d="M0 1000H1400M700 0V2000" stroke="#4a3a1a" stroke-width="3" opacity=".45"/><path d="M0 1004H1400M704 0V2000" stroke="#fff" stroke-width="3" opacity=".6"/><rect x="9" y="9" width="1382" height="1982" rx="8" stroke="#2c241c" stroke-width="18"/><rect x="23" y="23" width="1354" height="1954" stroke="#e9c659" stroke-width="7"/></g>`;
+ s+=`<g fill="none"><path d="M0 1000H1400M700 0V2000" stroke="#4a3a1a" stroke-width="3" opacity=".45"/><path d="M0 1004H1400M704 0V2000" stroke="#fff" stroke-width="3" opacity=".6"/><rect x="9" y="9" width="1382" height="1982" rx="8" stroke="#2c241c" stroke-width="18"/></g>`;
  return s}
 // ===== Fitxes: c cost, r recursos, vp punts, inc ingressos, lk enllaços, b cervesa per vendre, p cubs, n còpies =====
 const t=(c,r,vp,inc,lk,n,o)=>({c,r,vp,inc,lk,n,...o}),cn={canal:1},rl={rail:1};
@@ -417,7 +417,7 @@ const merM={};
 function merMat(i){if(merM[i])return merM[i];const v=SELL[i],[c,g]=canvas(100,100,2);g.fillStyle="#f1e5c3";g.fillRect(0,0,100,100);g.beginPath();g.arc(50,50,45,0,7);g.strokeStyle="#6d5530";g.lineWidth=7;g.stroke();
  if(v=="tot"){g.drawImage(IC.cotto,28,7,44,44);g.drawImage(IC.manuf,9,43,43,43);g.drawImage(IC.ceramica,49,43,42,42)}else if(v=="cap"||!v)txt(g,"Res",50,52,B(26));else g.drawImage(IC[v],15,14,70,70);
  const s=rim(1),t=cartro(tex(c),.6,.6);return merM[i]=[s,t,t]}
-const hi={},labP=[],labO=[],heroes=[];let pawn,gD,gS,gB,gP,gV;
+let turnL=null;const TURN=["#8a5bdc","#ff7a14","#2fae63","#2f86dd"],hi={},labP=[],labO=[],heroes=[];let pawn,gD,gS,gB,gP,gV;
 function sync(){ // porta cada peça al lloc que diu la partida
  const used=new Set();
  if(S.n!=seated)seats(S.n);
@@ -464,6 +464,7 @@ function sync(){ // porta cada peça al lloc que diu la partida
  go(pawn,MXQ[S.cur]+.55+(plate[S.cur]||2.3),0,MZ[S.cur]+.42);
  OR.forEach((_,i)=>{const o=labO[i],g=o.g,p=S.order[i];g.clearRect(0,0,110,60);txt(g,"£"+S.spent[p],55,32,B(34));o.t.needsUpdate=true});
  labP.slice(0,S.n).forEach((o,q)=>{const g=o.g;g.clearRect(0,0,560,60);txt(g,"Punts",475,32,Z(22),INK,"right");hex(g,520,31,25,S.vp[q]+(S.over?0:pts(q)));o.t.needsUpdate=true});
+ if(turnL){const c=TURN[S.debt??S.cur];turnL.material.color.set(c);turnL.material.emissive.set(c).multiplyScalar(.28)}
  glow();$("msg").textContent=S.msg;$("undo").disabled=!hist.length&&!pend&&!sel3;$("end").textContent=S.over?"Partida acabada":S.round>RN()?"Puntuar l'era":"Acabar torn";hand();keep();wake();if(ret&&!drag&&!pend)look("all")}
 function glow(near){const k=drag?.k||S.sel,tk=T[k]?k:null,b=tk&&newAct();for(const id in hi){hi[id].visible=!!b&&!why(id,k);hi[id].material=near==id?hm[1]:hm[0]}
  if(S.debt!=null)for(const id of sellable(S.debt))hi[id].visible=true;
@@ -661,6 +662,8 @@ async function start(d){
  await Promise.all(KS.map(async k=>{IC[k]=await img(`<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 24 24">${$("ic-"+k).innerHTML}</svg>`)}));
  layLinks();await paintMap();
  const table=mesh(new THREE.PlaneGeometry(110,110),mat({map:wood()},.75),0);table.rotation.x=-Math.PI/2;table.position.set(12,-.2,10);sc.add(table);
+ { // vora del mapa amb el color del jugador que té el torn
+  const o=rounded(13.66,19.66,.12),q=rounded(13.36,19.36,.06);o.holes.push(q);turnL=new THREE.Mesh(new THREE.ShapeGeometry(o,4),new THREE.MeshStandardMaterial({roughness:.6,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));turnL.rotation.x=-Math.PI/2;turnL.position.set(7,.004,10);turnL.receiveShadow=true;sc.add(turnL)}
  writeTable();mp={t:tex(mc)};const mb=mesh(slab(17,22.4,.2,.1),[edge,cartro(mp.t,17,22.4),rim(.2)]);mb.position.set(8.5,-.1,11.2);sc.add(mb);
  board(MW,170,17.6,10.28,drawBank,1.6);
  // barril: dogues de roure amb la veta al llarg, cèrcols de ferro i tapes; b és el relleu
