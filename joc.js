@@ -339,9 +339,14 @@ const I2=k=>T[k].res;
 const cv=$("cv"),stage=$("stage"),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"});
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
 const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.5,200);sc.background=new THREE.Color("#7a4d2b");
-sc.add(new THREE.HemisphereLight("#fffaf0","#c9a27a",1.75));
+const sky=new THREE.HemisphereLight("#fffaf0","#c9a27a",1.75);sc.add(sky);
 const sun=new THREE.DirectionalLight("#fff1d8",2);sun.position.set(6,22,-4);sun.target.position.set(14.3,0,10);sun.castShadow=true;
 Object.assign(sun.shadow.camera,{left:-18,right:18,top:16,bottom:-17,near:1,far:50});sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0006;sun.shadow.normalBias=.015;sc.add(sun,sun.target);
+// llum de garatge: una bombeta càlida penjada sobre la taula i la resta en penombra
+const bulb=new THREE.SpotLight("#ffcd94",0,0,.76,1,0);bulb.position.set(13,23,8);bulb.target.position.set(14.3,0,11);bulb.castShadow=true;bulb.visible=false;bulb.shadow.mapSize.set(2048,2048);bulb.shadow.bias=-.0004;bulb.shadow.normalBias=.02;bulb.shadow.radius=5;Object.assign(bulb.shadow.camera,{near:5,far:60});sc.add(bulb,bulb.target);
+let garage=false;const LK="midlands-llum";
+function mood(on){garage=on;sky.intensity=on?.42:1.75;sky.color.set(on?"#8fa0bd":"#fffaf0");sky.groundColor.set(on?"#3a2a20":"#c9a27a");sun.visible=!on;bulb.visible=on;bulb.intensity=on?3:0;sc.background.set(on?"#1a110b":"#7a4d2b");
+ metals.forEach(m=>m.envMapIntensity=on?.42:1.05);document.body.classList.toggle("garatge",on);$("llum").classList.toggle("on",on);$("llum").setAttribute("aria-pressed",on);try{localStorage.setItem(LK,on?1:0)}catch(e){}wake()}
 const tex=c=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());return t};
 const mat=(o,r=.85)=>new THREE.MeshStandardMaterial({roughness:r,...o});
 const mesh=(g,m,cast=1)=>{const e=new THREE.Mesh(g,m);e.castShadow=!!cast;e.receiveShadow=true;return e};
@@ -399,7 +404,7 @@ function coinMat(v){if(coinM[v])return coinM[v];if(!room)light();const[f,e,k]={1
  g.beginPath();g.arc(50,50,39,0,7);g.strokeStyle=k+"a0";g.lineWidth=2.4;g.stroke();
  g.font=B(42);g.textAlign="left";g.textBaseline="alphabetic";const m=g.measureText(v),X=50-(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2,Y=50+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;
  g.shadowColor=`rgba(${dirt[0]},.4)`;g.shadowBlur=9;g.fillStyle=k;g.fillText(v,X,Y);g.shadowColor="transparent";g.fillStyle="rgba(255,255,255,.38)";g.fillText(v,X+.9,Y+1.1);g.fillStyle=k;g.fillText(v,X,Y);
- const o={metalness:.6,envMapIntensity:1.05},t=metal({map:tex(c),roughnessMap:grey(b),...o},.85);return coinM[v]=[metal({color:e,...o},.55),t,t]}
+ const o={metalness:.6,envMapIntensity:garage?.42:1.05},t=metal({map:tex(c),roughnessMap:grey(b),...o},.85);return coinM[v]=[metal({color:e,...o},.55),t,t]}
 const gL=slab(.53,.3,.07,.04),lm=[];let discs=[];
 const merM={};
 function merMat(i){if(merM[i])return merM[i];const v=SELL[i],[c,g]=canvas(100,100,2);g.fillStyle="#f1e5c3";g.fillRect(0,0,100,100);g.beginPath();g.arc(50,50,45,0,7);g.strokeStyle="#6d5530";g.lineWidth=7;g.stroke();
@@ -476,7 +481,7 @@ function seats(n){
  for(const[k,m]of pieces)if(/^[tl]\d/.test(k))m.visible=+k[1]<n;
  seated=n;layOR(n);MK.C=[];MK.I=[];drawMk(mg);drawInc(mg);mp.t.needsUpdate=true;
  labO.forEach((o,i)=>{o.m.visible=i<n;if(i<n){const p=OR[i];o.m.position.set(p.lx,.006,p.lz);o.m.scale.setScalar(p.ls)}});
- const w=n>2?24:18,x=n>2?8.5:14.3;Object.assign(sun.shadow.camera,{left:-w,right:w});sun.shadow.camera.updateProjectionMatrix();sun.position.x=x-8.3;sun.target.position.x=x;sun.target.updateMatrixWorld()}
+ const w=n>2?24:18,x=n>2?8.5:14.3;Object.assign(sun.shadow.camera,{left:-w,right:w});sun.shadow.camera.updateProjectionMatrix();sun.position.x=x-8.3;sun.target.position.x=x;sun.target.updateMatrixWorld();bulb.position.x=x-1.3;bulb.target.position.x=x;bulb.angle=n>2?.92:.76}
 // ===== Escrit amb retolador a sobre de la fusta: a dalt els gestos, a baix les accions del torn =====
 const INKW=2860,wr=[];
 function scrawl(h,z,fn){const[c,g]=canvas(INKW,h,1.4),t=tex(c),m=new THREE.Mesh(new THREE.PlaneGeometry(INKW/100,h/100),mat({map:t,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2},.8));
@@ -621,6 +626,7 @@ $("opt").onclick=()=>{$("pop").hidden=!$("pop").hidden};
 document.querySelectorAll("[data-v]").forEach(e=>e.onclick=()=>look(e.dataset.v));
 [["zi",.77],["zo",1.3]].forEach(([b,k])=>$(b).onclick=()=>{free();vt={a:{...V},b:{...V,d:Math.min(70,Math.max(5,V.d*k))},t:performance.now()};wake()});
 $("tilt").oninput=e=>tilt(+e.target.value);
+$("llum").onclick=()=>mood(!garage);
 $("help").onclick=()=>{$("pop").hidden=true;$("ajuda").hidden=false;$("ajuda").firstElementChild.scrollTop=0};$("hok").onclick=()=>{$("ajuda").hidden=true};$("ajuda").onclick=e=>{if(e.target==$("ajuda"))$("ajuda").hidden=true};
 ["lc","lr"].forEach(b=>$(b).onclick=async()=>{$(b).classList.toggle("on");await paintMap();mp.t.needsUpdate=true;wake()});
 $("copy").onclick=async()=>{const s=JSON.stringify(S);$("code").value=s;try{await navigator.clipboard.writeText(s);$("msg").textContent="Partida copiada. Enganxa-la a Notes per guardar-la."}catch(e){$("code").select();$("msg").textContent="Copia el text de la casella i guarda'l a Notes."}};
@@ -661,7 +667,7 @@ async function start(d){
  {const h=(w,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,z),hm[0]);m.rotation.order="YXZ";m.rotation.x=-Math.PI/2;m.visible=false;sc.add(m);return m};gB=h(3,1.75);gV=h(1.62,1.6);{const[c,g]=canvas(160,160,1);g.shadowColor="#ff1a0a";g.shadowBlur=26;for(let i=0;i<4;i++)rr(g,30,30,100,100,14,"#ff2a18");gP=h(1,1);gP.material=new THREE.MeshBasicMaterial({map:tex(c),transparent:true,depthWrite:false})}E.forEach((e,i)=>{const m=eh[i]=h(.82,.5);m.rotation.y=e.a;m.position.set(e.x,.014,e.z)})}
  let q=valid(d)?d:null;if(!q)try{q=migrate(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
  const had=valid(q);S=had?clean(q):fresh();const size=()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(view)look(view,1);else place();dirty=false;R.shadowMap.needsUpdate=true;R.render(sc,cam)};
- if(stage.clientWidth<700)view="map";sync();const ro=new ResizeObserver(size);ro.observe(stage);size();$("load").remove();wake();if(!had)setup(1);
+ if(stage.clientWidth<700)view="map";sync();{let l;try{l=localStorage.getItem(LK)}catch(e){}if(l=="1")mood(true)}const ro=new ResizeObserver(size);ro.observe(stage);size();$("load").remove();wake();if(!had)setup(1);
  cv.addEventListener("webglcontextrestored",()=>{if(room)light();wake()});document.addEventListener("visibilitychange",()=>{if(!document.hidden)wake()})}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
 const fail=e=>{console.error(e);const l=$("load");if(l)l.textContent="No s'ha pogut obrir la taula 3D en aquest navegador."};
