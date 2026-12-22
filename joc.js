@@ -542,7 +542,7 @@ function look(n,quick){view=n;wr.forEach(m=>m.position.x=m.userData.x-(S.n>2&&S.
 // mentre s'arrossega una fitxa o un enllaç, la càmera segueix el dit: a sobre del mapa s'hi acosta
 // i, si es torna al tauler propi o a les cartes, s'acosta al tauler propi per deixar-hi la peça
 let ret=0;
-function follow(x,y,t){const goal=drag.pay?"pag":"joc";const r=cv.getBoundingClientRect(),low=y>r.bottom-6,q=S.cur,X=t.x-MXQ[q],Y=t.z-MZ[q],own=X>0&&X<10.9&&Y>0&&Y<8.4,near=X>-.35&&X<11.25&&Y>-.35&&Y<9.6&&x>r.left+20&&x<r.right-20;
+function follow(x,y,t){const goal=drag.pay?"pag":"joc";const r=cv.getBoundingClientRect(),low=y>r.bottom-6||x>r.right+4,q=S.cur,X=t.x-MXQ[q],Y=t.z-MZ[q],own=X>0&&X<10.9&&Y>0&&Y<8.4,near=X>-.35&&X<11.25&&Y>-.35&&Y<9.6&&x>r.left+20&&x<r.right-20;
  if(!vt&&(!drag.zp||Math.hypot(x-drag.zp[0],y-drag.zp[1])>45)){let to=null;
   if(view!="mat"&&drag.seen&&(low||own))to="mat";else if(view=="mat"&&!low&&!near)to="all";else if(view!=goal&&view!="mat"&&!low&&(drag.pay?t.x>13.9&&t.x<17.1&&t.z>11.4&&t.z<20.2:t.x>0&&t.x<13.9&&t.z>0&&t.z<20))to=goal;
   if(to){if(to==goal)drag.seen=1;drag.zp=[x,y];look(to)}}
@@ -640,7 +640,7 @@ function drawNote(){const n=S.note,e=$("cartell");if(e.hidden!=!n)e.hidden=!n;if
 $("cartell").onclick=e=>{if(e.target.closest("#ok")){S.note=null;sync()}};
 // ===== Mà de cartes =====
 const icon=k=>`<svg viewBox="0 0 24 24"><use href="#ic-${k}"/></svg>`;
-function hand(){const h=S.hand[S.cur],w=$("hand"),open=true;$("cards").textContent=shown?tx`Tapa les cartes`:tx`Mostra les cartes`;w.hidden=false;
+function hand(){const h=S.hand[S.cur],w=$("hand"),open=true;{const t=shown?tx`Tapa les cartes`:tx`Mostra les cartes`;$("cards").lastElementChild.textContent=t;$("cards").setAttribute("aria-label",t)}w.hidden=false;
  $("act").innerHTML=S.due&&!pend?`<button id="paga"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="17" rx="9" ry="4.500" fill="#c98f22" stroke="#2c241c" stroke-width="1.500"/><ellipse cx="12" cy="12.500" rx="9" ry="4.500" fill="#e6b647" stroke="#2c241c" stroke-width="1.500"/><ellipse cx="12" cy="8" rx="9" ry="4.500" fill="#f2c84f" stroke="#2c241c" stroke-width="1.500"/></svg>${tx`Paga £${S.due}`}</button>`:(pend?.btns||[]).map((b,i)=>`<button data-b="${i}">${b[0]}</button>`).join("")||fi();
  if(!open){w.innerHTML="";return}
  if(!shown){w.innerHTML=`<div class="cs" aria-hidden="true">${h.map(()=>`<i class="cd bk"><svg viewBox="0 0 24 24"><use href="#ic-ferro"/></svg></i>`).join("")}</div><div class="si" style="visibility:hidden"></div><button id="see">${tx`${esc(nom(S.cur))}: destapa les teves cartes`}</button>`;return}
@@ -648,7 +648,7 @@ function hand(){const h=S.hand[S.cur],w=$("hand"),open=true;$("cards").textConte
  w.innerHTML=`<div class="cs">${h.map((c,i)=>{const k=c.slice(2),no=pend?.card&&!pend.card(c),on=selc==i||sel3?.includes(i),W=c[0]=="W",L1=c[0]=="L";
   const nm=W?(c=="WL"?tx`Qualsevol ciutat`:tx`Qualsevol indústria`):L1?C[k][0]:k.split("/").map((x,j)=>j?T[x].n.toLowerCase():T[x].n).join(tx` o `),col=W?"#b3261e":L1?G5[C[k][3]]:"#4c4a48";
   const ics=W?(c=="WL"?"":KS.map(icon).join("")):L1?[...new Set(C[k][4].join("/").split("/"))].map(icon).join(""):k.split("/").map(icon).join("");
-  return `<button class="cd${on?" on":""}${no?" no":""}${!W&&!L1&&!k.includes("/")?" big":""}" data-i="${i}" style="--g:${col}"><b style="--l:${Math.max(7,...nm.split(/[ -]/).map(x=>x.length))}">${nm}</b><span>${ics||tx`Comodí`}</span></button>`}).join("")||"<p>"+tx`No et queden cartes.`+"</p>"}</div><div class="si"><span>${left?tx`Accions: ${left}`:tx`Cap acció pendent`} <br>${tx`Ronda ${Math.min(RN(),S.round)} de ${RN()}`}</span><button id="pas" ${left?"":"disabled"}>${tx`Passar`}</button><button id="sco" ${left?"":"disabled"}>${tx`Explorar`}</button></div>`}
+  return `<button class="cd${on?" on":""}${no?" no":""}${!W&&!L1&&!k.includes("/")?" big":""}" data-i="${i}" style="--g:${col}"><b style="--l:${Math.max(7,...nm.split(" ").map(x=>x.includes("-")?Math.ceil(x.length*.64):x.length))}">${nm}</b><span>${ics||tx`Comodí`}</span></button>`}).join("")||"<p>"+tx`No et queden cartes.`+"</p>"}</div><div class="si"><span>${left?tx`Accions: ${left}`:tx`Cap acció pendent`}<u> · </u><br>${tx`Ronda ${Math.min(RN(),S.round)} de ${RN()}`}</span><button id="pas" ${left?"":"disabled"}>${tx`Passar`}</button><button id="sco" ${left?"":"disabled"}>${tx`Explorar`}</button></div>`}
 $("hand").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id=="see"){shown=true;return say(pend?.card?tx`Tria la carta que gastes.`:S.msg)}if(b.id=="pas")return pass();if(b.id=="sco")return scout();if(b.dataset.i)play(+b.dataset.i)};
 // botó de tancar el torn: només surt quan ja no queda res per fer ni per pagar
 let fiT=0;
@@ -665,7 +665,7 @@ new MutationObserver(fitMsg).observe($("msg"),{childList:true,characterData:true
 const painted=lang,orig=new WeakMap();
 const FLAG={ca:'<rect width="36" height="24" fill="#f6c933"/><path d="M0 4h36M0 9.300h36M0 14.700h36M0 20h36" stroke="#c8202c" stroke-width="2.700"/>',es:'<rect width="36" height="24" fill="#b9202a"/><rect y="6" width="36" height="12" fill="#f4c12f"/><path d="M9 9h5v4.500a2.500 2.500 0 01-5 0z" fill="#b9202a" stroke="#7a4a12" stroke-width=".8"/>',en:'<rect width="36" height="24" fill="#24407f"/><path d="M0 0l36 24M36 0L0 24" stroke="#fff" stroke-width="5"/><path d="M0 0l36 24M36 0L0 24" stroke="#c8202c" stroke-width="2"/><path d="M18 0v24M0 12h36" stroke="#fff" stroke-width="8"/><path d="M18 0v24M0 12h36" stroke="#c8202c" stroke-width="4.600"/>'};
 function page(){document.documentElement.lang=lang;const f=(o,k,v)=>{let m=orig.get(o);if(!m)orig.set(o,m={});return tr(m[k]??=v)};
- for(const id of["bar","pop","setup","ajuda"]){const w=document.createTreeWalker($(id),NodeFilter.SHOW_TEXT);for(let n;n=w.nextNode();){const t=n.data.trim();if(t&&!n.parentElement.closest("#msg,#act,#cards,#end,#off,.flags"))n.data=f(n,"t",t)}
+ for(const id of["bar","pop","setup","ajuda"]){const w=document.createTreeWalker($(id),NodeFilter.SHOW_TEXT);for(let n;n=w.nextNode();){const t=n.data.trim();if(t&&!n.parentElement.closest("svg,#msg,#act,#cards,#end,#off,.flags"))n.data=f(n,"t",t)}
   for(const e of $(id).querySelectorAll("[placeholder],[aria-label]"))for(const a of["placeholder","aria-label","title"]){const v=e.getAttribute(a);if(v&&!e.closest(".flags button")){const d=v.match(/^Jugador (\d)$/)||orig.get(e)?.n;if(d){(orig.get(e)||orig.set(e,{}).get(e)).n=d;e.setAttribute(a,tx`Jugador ${d[1]}`)}else e.setAttribute(a,f(e,a,v))}}}
  cv.setAttribute("aria-label",tx`Taula de joc`);
  for(const e of document.querySelectorAll(".flags"))e.innerHTML=Object.keys(LANGS).map(l=>`<button type="button" data-l="${l}" lang="${l}" aria-pressed="${l==lang}"${l==lang?' class="on"':""}><svg viewBox="0 0 36 24" aria-hidden="true">${FLAG[l]}</svg><span>${LANGS[l]}</span></button>`).join("")}
