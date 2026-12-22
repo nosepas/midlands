@@ -45,7 +45,7 @@ function art(cOn,rOn){sd=11;
 // ===== Fitxes: c cost, r recursos, vp punts, inc ingressos, lk enllaços, b cervesa per vendre, p cubs, n còpies =====
 const t=(c,r,vp,inc,lk,n,o)=>({c,r,vp,inc,lk,n,...o}),cn={canal:1},rl={rail:1};
 const T={
- manuf:{n:"Manufactura",f:"#e6d3ec",lv:[t(8,"C",3,5,2,1,{b:1,canal:1}),t(10,"I",5,1,1,2,{b:1}),t(12,"CC",4,4,0,1),t(8,"I",3,6,1,1,{b:1}),t(16,"C",8,2,2,2,{b:2}),t(20,"",7,6,1,1,{b:1}),t(16,"CI",9,4,0,1),t(20,"II",11,1,1,2,{b:1})]},
+ manuf:{n:"Manufactura",f:"#e6d3ec",lv:[t(8,"C",3,5,2,1,{b:1,canal:1}),t(10,"I",5,0,1,2,{b:1}),t(12,"CC",4,4,0,1),t(8,"I",3,7,1,1,{b:1}),t(16,"C",8,2,2,2,{b:2}),t(20,"",7,6,1,1,{b:1}),t(16,"CI",9,4,0,1),t(20,"II",11,1,1,2,{b:1})]},
  cotto:{n:"Cotó",f:"#cfe6d8",lv:[t(12,"",5,5,1,3,{b:1,canal:1}),t(14,"C",5,4,2,2,{b:1}),t(16,"CI",9,3,1,3,{b:1}),t(18,"CI",12,2,1,3,{b:1})]},
  carbo:{n:"Mina de carbó",f:"#cfcfd3",res:"C",lv:[t(5,"",1,4,2,1,{p:2,canal:1}),t(7,"",2,7,1,2,{p:3}),t(8,"I",3,6,1,2,{p:4}),t(10,"I",4,5,1,2,{p:5})]},
  ferro:{n:"Fosa de ferro",f:"#f6c7ab",res:"I",lv:[t(5,"C",3,3,1,1,{p:4,canal:1}),t(7,"C",5,3,1,1,{p:4}),t(9,"C",7,2,1,1,{p:5}),t(12,"C",9,1,1,1,{p:6})]},
