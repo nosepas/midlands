@@ -1,6 +1,6 @@
 import * as THREE from './three.module.min.js';
 const $=i=>document.getElementById(i);
-// ===== Mapa: ciutats, ports, cerveseres i connexions =====
+// ===== Mapa: ciutats, mercats, cerveseres i connexions =====
 const G5={blue:"#2f56a0",teal:"#1d7d74",maroon:"#96303a",gold:"#9a6a10",purple:"#63408f"};
 const C={
  leek:["Leek",800,190,"blue",["cotto/manuf","cotto/carbo"]],belper:["Belper",1080,245,"teal",["cotto/manuf","carbo","ceramica"]],
@@ -89,7 +89,7 @@ function income(q){const p=S.pl[q],L=lvl(S.inc[q]);p.money+=L;let x="";
 const place1=k=>C[k]?.[0]||P[k]?.[0]||"la cervesera rural";
 function loan(){if(owes())return 0;const L=lvl(S.inc[S.cur])-3;if(L<-10)return say("No pots demanar més préstecs: els ingressos baixarien de −10."),0;
  mark();S.sel=null;S.inc[S.cur]=topOf(L);S.pl[S.cur].money+=30;spawn=BK;say(`Préstec de £30. Els teus ingressos passen a ${sg(L)} per ronda.`);return 1}
-// punts d'un enllaç: els rombes de les fitxes girades dels dos extrems; cada port en val 2
+// punts d'un enllaç: els rombes de les fitxes girades dels dos extrems; cada mercat en val 2
 const linkPts=i=>L[i].slice(0,2).reduce((a,k)=>a+(P[k]?2:0)+Object.entries(S.on).filter(([id,u])=>city(id)==k&&u.flip).reduce((b,[,u])=>b+T[u.k].lv[u.i].lk,0),0);
 function endEra(){if(owes())return;if(S.over)return say("La partida ja està puntuada.");mark();S.sel=null;const a=[0,0],b=[pts(0),pts(1)];for(const i in S.ln)a[S.ln[i]]+=linkPts(i);[0,1].forEach(q=>S.vp[q]+=a[q]+b[q]);
  const m=[0,1].map(q=>`J${q+1}: ${a[q]} per enllaços i ${b[q]} per fitxes, total ${S.vp[q]}`).join(". ")+". ";
@@ -106,7 +106,7 @@ function plan(r,...at){const take={},o={coal:[...S.coal],iron:[...S.iron],extra:
   for(const [id,u] of src){const z=Math.min(n,u.cu);if(z)take[id]=z;n-=z}
   if(n>0&&x=="C"&&!toPort(d)){bad=1;return}
   while(n-->0){const j=o[m].findIndex(v=>v>0);if(j<0)o.extra+=e;else{o.extra+=j+1;o[m][j]--}}});return bad?null:o}
-const NOCOAL="Falta carbó: cal un camí d'enllaços fins a una mina amb carbó o fins a un port.";
+const NOCOAL="Falta carbó: cal un camí d'enllaços fins a una mina amb carbó o fins a un mercat (Shrewsbury, Oxford, Gloucester, Warrington o Nottingham).";
 // xarxa pròpia: ciutats amb fitxa teva o tocades per un enllaç teu
 const net=q=>{const n=new Set(Object.entries(S.on).filter(([,u])=>u.p==q).map(([id])=>city(id)));for(const i in S.ln)if(S.ln[i]==q){n.add(L[i][0]);n.add(L[i][1])}return n};
 const linkOk=i=>{if(S.ln[i]!=null||L[i][2]==(S.era==1?"r":"c"))return 0;const n=net(S.cur);return !n.size||n.has(L[i][0])||n.has(L[i][1])};
@@ -124,7 +124,7 @@ function build(id,k){const o1=SL[id].o;
  mark();p.money-=tot;S.due=tot;const c=--p.st[k][i];pay(o);const n=S.on[id]={p:S.cur,k,i,c,flip:0,cu:cubes(k,i)};S.sel=null;spawn=SL[id];
  let m=`${T[k].n} ${RM[i]} construïda per £${l.c}${o.extra?` més £${o.extra} de recursos`:""}.`;
  if(T[k].res=="I"||T[k].res=="C"&&toPort(dist(city(id)))){const a=T[k].res=="C"?S.coal:S.iron;let g=0;for(let j=a.length-1;j>=0;j--)while(a[j]<2&&n.cu){a[j]++;n.cu--;g+=j+1}
-  if(!n.cu)flip(n);p.money+=g;if(g)m+=` Cobres £${g} del mercat.`}
+  if(!n.cu)flip(n);p.money+=g;if(g)m+=` Cobres £${g} pels cubs venuts.`}
  say(m+PAY());return 1}
 function develop(k){if(owes())return 0;const p=S.pl[S.cur],i=low(p,k),l=T[k].lv[i];if(l.nodev)return say("Aquesta ceràmica no es pot desenvolupar."),0;
  const o=plan("I","birmingham");if(o.extra>p.money)return say("No tens prou diners per al ferro."),0;
@@ -364,7 +364,7 @@ function tap(g,k){
  if(k){const l=T[k].lv[low(S.pl[S.cur],k)];S.sel=S.sel==k?null:k;return say(!S.sel?"Has tornat la fitxa al seu lloc.":restr(l)?`Aquesta fitxa ${restr(l)}, però la pots desenvolupar.`:`Tens ${T[k].n} a la mà. Arrossega-la o toca una casella groga.`)}
  const id=slotNear(g,.5);if(id){if(S.on[id])return tapBuilt(id);if(S.sel)return build(id,S.sel)}
  if(S.sel&&within(g,DV[S.cur],.7))return develop(S.sel);
- for(const p in PT)if(PS.includes(p)&&within(g,PT[p],.33)){mark();S.port[p]=((S.port[p]||0)+1)%6;return say("Has canviat la fitxa de comerç del port.")}
+ for(const p in PT)if(PS.includes(p)&&within(g,PT[p],.33)){mark();S.port[p]=((S.port[p]||0)+1)%6;return say("Has canviat la fitxa del mercat.")}
  for(const c in CT){const[x,z,w,h]=CT[c];if(Math.abs(g.x-x)<w&&Math.abs(g.z-z)<h)return say(`${C[c][0]}: ${C[c][4].map(v=>v.split("/").map(q=>T[q].n).join(" o ")).join(", ")}.`)}}
 
 // ===== Botons =====
