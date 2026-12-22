@@ -29,6 +29,16 @@ button:disabled{opacity:.45}
 button.on{background:#ffd23c}
 #end{background:var(--accent);color:#fff;box-shadow:0 4px 0 #6d120d}
 #msg{flex:1 1 220px;font-size:17px;line-height:1.25;min-height:42px;display:flex;align-items:center}
+#act{display:flex;gap:8px;flex-wrap:wrap}#act button{background:#ffd23c}
+#hand{background:#3f6b4f;padding:14px 10px 10px;display:flex;gap:10px;align-items:stretch;justify-content:center;box-shadow:0 -4px 0 #2f523c;z-index:4}
+#hand[hidden]{display:none}
+.cs{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 5px;margin-top:-10px;min-width:0}.cs p{color:#fff;margin:auto}
+.cd{flex:0 0 106px;height:104px;padding:0;overflow:hidden;display:flex;flex-direction:column;border:2px solid var(--ink);background:var(--card)}
+.cd b{background:var(--g);color:#fff;font:400 13px/1.15 Bevan,Georgia,serif;padding:5px 3px;min-height:40px;display:flex;align-items:center;justify-content:center}
+.cd span{flex:1;display:flex;flex-wrap:wrap;gap:1px 5px;align-items:center;justify-content:center;padding:2px 6px}.cd svg{width:26px;height:26px}.cd.big svg{width:50px;height:50px}
+.cd.on{background:#fff3b8;transform:translateY(-9px);outline:4px solid #ffd23c}.cd.no{opacity:.38}
+.si{flex:none;display:flex;flex-direction:column;gap:5px;color:#fff;font-size:14px;line-height:1.2;width:112px}.si button{min-height:34px;padding:2px 8px;font-size:15px}
+#see{background:#ffd23c;font-size:18px;margin:6px}
 #pop{position:absolute;z-index:6;right:12px;bottom:12px;width:min(350px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:#e6d3a8;border:3px solid var(--ink);border-radius:8px;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px;box-shadow:0 14px 20px rgba(0,0,0,.45)}
 #pop[hidden]{display:none}
 #pop label,#pop p,#pop .w{grid-column:1/-1;margin:0}
@@ -48,7 +58,7 @@ button.on{background:#ffd23c}
 </defs></svg>
 <div id="stage"><div id="load">S'està parant la taula…</div><canvas id="cv" aria-label="Taula de joc"></canvas>
 <div id="pop" hidden>
- <button id="era"></button><button id="new">Partida nova</button>
+ <button id="new" class="w">Partida nova</button>
  <button id="lc" class="on">Canals</button><button id="lr" class="on">Ferrocarrils</button>
  <button id="zo">Allunya</button><button id="zi">Apropa</button>
  <label for="tilt">Inclinació <input id="tilt" type="range" min="1" max="62" value="22"></label>
@@ -57,9 +67,11 @@ button.on{background:#ffd23c}
  <label for="code"><input id="code" placeholder="Enganxa aquí una partida" autocomplete="off"><button id="load2">Recupera</button></label>
  <p id="off">Sense connexió: encara no està preparat.</p>
 </div></div>
+<div id="hand" hidden></div>
 <div id="bar">
  <button data-v="all">Taula</button><button data-v="map">Mapa</button><button data-v="mat">El meu tauler</button>
- <div id="msg" aria-live="polite"></div>
+ <div id="msg" aria-live="polite"></div><div id="act"></div>
+ <button id="cards">Mostra les cartes</button>
  <button id="undo">Desfer</button><button id="opt">Opcions</button><button id="end">Acabar torn</button>
 </div>
 <script type="module" src="joc.js"></script>
