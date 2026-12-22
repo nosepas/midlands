@@ -21,7 +21,7 @@ const L="warrington stoke b,stoke leek b,leek belper r,belper derby b,derby nott
 // cada connexió: extrem, extrem, tipus (b canal i via, r només via, c només canal), curvatura i, si en té, tercer extrem
 const ends=i=>[L[i][0],L[i][1],...(L[i][4]?[L[i][4]]:[])],bend=(l,i)=>l[3]&&l[3]!="-"?+l[3]:((i%3)-1)*.12;
 // connexions que surten d'un punt concret de la ciutat perquè no se'n solapi cap: a i b desplacen els extrems, q és el punt de control
-const ATT={"burton-walsall":{a:[-70,60],b:[62,0],q:[825,880]},"burton-cannock":{a:[-70,-26],b:[55,-28]},"birmingham-oxford":{a:[0,55],b:[10,-55]},"redditch-oxford":{a:[0,20],b:[0,32]},"birmingham-worcester":{a:[-62,0]},"birmingham-nuneaton":{a:[0,-48],b:[-40,24]},"tamworth-birmingham":{b:[-28,0]}};
+const ATT={"burton-walsall":{a:[-70,60],b:[62,0],q:[825,880]},"burton-cannock":{a:[-70,-26],b:[55,-28]},"birmingham-oxford":{a:[0,55],b:[10,-55]},"redditch-oxford":{a:[0,20],b:[0,32]},"birmingham-worcester":{a:[-62,0]},"birmingham-nuneaton":{a:[0,-48],b:[-40,24]},"tamworth-birmingham":{b:[-20,0]}};
 function geo(l,i){const o=ATT[l[0]+"-"+l[1]]||{},[x1,y1]=pos[l[0]].map((v,j)=>v+(o.a?.[j]||0)),[x2,y2]=pos[l[1]].map((v,j)=>v+(o.b?.[j]||0)),k=bend(l,i);return{x1,y1,x2,y2,qx:o.q?o.q[0]:(x1+x2)/2-(y2-y1)*k,qy:o.q?o.q[1]:(y1+y2)/2+(x2-x1)*k}}
 const pos={};for(const k in C)pos[k]=C[k].slice(1,3);for(const k in P)pos[k]=P[k].slice(1,3);for(const k in F)pos[k]=F[k];
 let sd=11;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;
