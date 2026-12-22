@@ -384,7 +384,7 @@ const G={C:cube(),coin:new THREE.CylinderGeometry(.36,.36,.075,28),mer:new THREE
 for(const k of["coin","mer"])G[k].rotateY(Math.PI/2);
 const cm={C:wood1("#34333a","rgba(8,8,12,.75)","rgba(140,138,150,.42)",.55),I:wood1("#e8742a","rgba(140,52,8,.55)","rgba(255,190,120,.55)",.6)};let bm;
 const coinM={};
-function coinMat(v){if(coinM[v])return coinM[v];if(!room)light();const[f,e,k]={15:["#dcae48","#a87b2a","#3a2504"],5:["#c67a4a","#8f5230","#331405"],1:["#c3c6c6","#85878a","#1f2226"]}[v];
+function coinMat(v){if(coinM[v])return coinM[v];if(!room)light();const[f,e,k]={15:["#e6b647","#bd8c2c","#4a3005"],5:["#d0814e","#a56038","#3e1907"],1:["#cbcfd0","#989b9f","#262a2f"]}[v];
  // metall gastat: taques suaus de pàtina, vora fosca amb el cantell polit, alguna osca i la xifra centrada segons la tinta
  const[c,g]=canvas(100,100,3),[b,h]=canvas(100,100,3);sd=60+v*7;g.fillStyle=f;g.fillRect(0,0,100,100);h.fillStyle="#9a9a9a";h.fillRect(0,0,100,100);
  const blot=(q,x,y,r,a,z)=>{const d=q.createRadialGradient(x,y,0,x,y,r);d.addColorStop(0,a);d.addColorStop(1,z);q.fillStyle=d;q.fillRect(0,0,100,100)};
@@ -392,13 +392,13 @@ function coinMat(v){if(coinM[v])return coinM[v];if(!room)light();const[f,e,k]={1
  {const d=g.createRadialGradient(50,50,30,50,50,50);d.addColorStop(0,k+"00");d.addColorStop(.8,k+"66");d.addColorStop(.88,k+"30");d.addColorStop(1,"rgba(255,255,255,.35)");g.fillStyle=d;g.fillRect(0,0,100,100)}
  // brutícia: grumolls foscos de contorn irregular i restes a tocar del cercle, on no arriben els dits
  const dirt={15:["52,34,8","70,58,20"],5:["44,24,12","62,110,88"],1:["38,36,34","74,66,50"]}[v];
- for(let n=0;n<15;n++){const a=rnd()*6.3,R1=n<5?rnd()*24:27+rnd()*20,x=50+R1*Math.cos(a),y=50+R1*Math.sin(a),q=dirt[rnd()<.62?0:1],w=3+rnd()*5;for(let i=0;i<9;i++){const X=x+(rnd()-.5)*w*3,Y=y+(rnd()-.5)*w*2.4,r=w*(.5+rnd()*.8),z=n<5?.17:.3;blot(g,X,Y,r,`rgba(${q},${z})`,`rgba(${q},0)`);blot(h,X,Y,r,"rgba(255,255,255,.35)","rgba(255,255,255,0)")}}
- noise(g,100,100,130,(g,x,y)=>{g.fillStyle=`rgba(${dirt[0]},${.15+rnd()*.35})`;g.beginPath();g.arc(x,y,.3+rnd()*.8,0,7);g.fill()});
- for(let a=0;a<6.3;a+=.09){const z=.12+.5*Math.max(0,Math.sin(a*2.3+v)*.6+Math.sin(a*5.1)*.4);g.strokeStyle=`rgba(${dirt[0]},${z})`;for(const[R1,w]of[[39,5],[48.5,3.5]]){g.lineWidth=w;g.beginPath();g.arc(50,50,R1,a,a+.1);g.stroke()}}
+ for(let n=0;n<7;n++){const a=rnd()*6.3,R1=33+rnd()*14,x=50+R1*Math.cos(a),y=50+R1*Math.sin(a),q=dirt[rnd()<.62?0:1],w=3+rnd()*5;for(let i=0;i<9;i++){const X=x+(rnd()-.5)*w*3,Y=y+(rnd()-.5)*w*2.4,r=w*(.5+rnd()*.8),z=.1;blot(g,X,Y,r,`rgba(${q},${z})`,`rgba(${q},0)`);blot(h,X,Y,r,"rgba(255,255,255,.35)","rgba(255,255,255,0)")}}
+ noise(g,100,100,22,(g,x,y)=>{g.fillStyle=`rgba(${dirt[0]},${.1+rnd()*.18})`;g.beginPath();g.arc(x,y,.3+rnd()*.8,0,7);g.fill()});
+ for(let a=0;a<6.3;a+=.09){const z=.07+.2*Math.max(0,Math.sin(a*2.3+v)*.6+Math.sin(a*5.1)*.4);g.strokeStyle=`rgba(${dirt[0]},${z})`;for(const[R1,w]of[[39,5],[48.5,3.5]]){g.lineWidth=w;g.beginPath();g.arc(50,50,R1,a,a+.1);g.stroke()}}
  g.lineCap="round";for(let n=0;n<4;n++){const x=14+rnd()*72,y=14+rnd()*72,a=rnd()*6.3,l=5+rnd()*13;for(const[o,st]of[[0,k+"70"],[.9,"rgba(255,255,255,.22)"]]){g.strokeStyle=st;g.lineWidth=.9;g.beginPath();g.moveTo(x,y+o);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l+o);g.stroke()}}
  g.beginPath();g.arc(50,50,39,0,7);g.strokeStyle=k+"a0";g.lineWidth=2.4;g.stroke();
  g.font=B(42);g.textAlign="left";g.textBaseline="alphabetic";const m=g.measureText(v),X=50-(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2,Y=50+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;
- g.shadowColor=`rgba(${dirt[0]},.75)`;g.shadowBlur=12;g.fillStyle=k;g.fillText(v,X,Y);g.shadowColor="transparent";g.fillStyle="rgba(255,255,255,.38)";g.fillText(v,X+.9,Y+1.1);g.fillStyle=k;g.fillText(v,X,Y);
+ g.shadowColor=`rgba(${dirt[0]},.4)`;g.shadowBlur=9;g.fillStyle=k;g.fillText(v,X,Y);g.shadowColor="transparent";g.fillStyle="rgba(255,255,255,.38)";g.fillText(v,X+.9,Y+1.1);g.fillStyle=k;g.fillText(v,X,Y);
  const o={metalness:.6,envMapIntensity:1.05},t=metal({map:tex(c),roughnessMap:grey(b),...o},.85);return coinM[v]=[metal({color:e,...o},.55),t,t]}
 const gL=slab(.53,.3,.07,.04),lm=[];let discs=[];
 const merM={};
