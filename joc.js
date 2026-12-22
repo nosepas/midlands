@@ -14,8 +14,8 @@ const C={
  coventry:["Coventry",1160,1351,"purple",["ceramica","manuf/carbo","ferro/manuf"]],kidder:["Kidderminster",400,1500,"gold",["cotto/carbo","cotto"]],
  redditch:["Redditch",840,1590,"purple",["manuf/carbo","ferro"]],worcester:["Worcester",480,1710,"gold",["cotto","cotto"]]};
 const P={warrington:["Warrington",130,230,2,"Rebs 5 £","No s'usa amb 2 jugadors"],nottingham:["Nottingham",1300,390,2,"3 PV","No s'usa amb 2 jugadors"],
- shrewsbury:["Shrewsbury",115,900,1,"4 PV"],oxford:["Oxford",1270,1640,2,"Ingressos +2"],gloucester:["Gloucester",725,1870,2,"Desenvolupa gratis"]};
-P.nottingham[2]=395;P.nottingham[1]=1305;
+ shrewsbury:["Shrewsbury",115,850,1,"4 PV"],oxford:["Oxford",1270,1640,2,"Ingressos +2"],gloucester:["Gloucester",725,1870,2,"Desenvolupa gratis"]};
+P.nottingham[2]=390;P.nottingham[1]=1300;P.warrington[2]=246;P.gloucester[2]=1862;
 const F={farm1:[380,930],farm2:[250,1650]};
 const L="warrington stoke b,stoke leek b,leek belper r,belper derby b,derby nottingham b,stoke stone b,stone uttox r,uttox derby r,stone stafford b,stone burton b,derby burton b,stafford cannock b,burton cannock r,burton tamworth b,farm1 cannock b,cannock wolver b,cannock walsall b,wolver walsall b,wolver coalbrook b,shrewsbury coalbrook b,coalbrook kidder b,wolver dudley b,walsall birmingham b,walsall tamworth r,tamworth birmingham b,tamworth nuneaton b,nuneaton coventry r,coventry birmingham b,birmingham dudley b,dudley kidder b,birmingham redditch r,birmingham oxford b,redditch oxford b,redditch gloucester b,gloucester worcester b,worcester kidder b - farm2,birmingham worcester b,birmingham nuneaton r,burton walsall c .36".split(",").map(s=>s.split(" "));
 // cada connexió: extrem, extrem, tipus (b canal i via, r només via, c només canal), curvatura i, si en té, tercer extrem
@@ -253,7 +253,7 @@ const hex=(g,x,y,r,s,f=INK,c="#fff")=>{g.beginPath();for(let i=0;i<6;i++){const 
 const recess=(g,x,y,w,h,r,f)=>{rr(g,x,y,w,h,r,f);g.save();g.clip();g.shadowColor="rgba(50,30,5,.65)";g.shadowBlur=9;g.shadowOffsetY=4;g.lineWidth=6;g.strokeStyle="#8f7a50";g.beginPath();g.roundRect(x-3,y-3,w+6,h+6,r);g.stroke();g.restore();rr(g,x,y,w,h,r,0,"#8f7a50",1.5)};
 const CUB={C:"#25252a",I:"#e8762a",B:"#b97a34"};
 const sq=(g,x,y,s,k)=>k=="B"?g.drawImage(IC.cervesa,x-s*.15,y-s*.15,s*1.3,s*1.3):rr(g,x,y,s,s,s*.12,CUB[k],"rgba(0,0,0,.6)",s*.09);
-const SL={},PT={},CT={};
+const SL={},PT={},BT={},CT={},PH=200;
 function drawMap(g){
  rr(g,150,52,0,0,0);txt(g,"Les Midlands",440,92,B(44),"#fff");
  for(const k in C){const[n,x,y,cl,s]=C[k],rows=Math.ceil(s.length/2),h=36+rows*98+4,x0=x-102,y0=y-h/2;CT[k]=[x/100,y/100,1.02,h/200];
@@ -262,10 +262,17 @@ function drawMap(g){
   txt(g,n,x,y0+18,B(20),"#fff","center",192);
   s.forEach((v,i)=>{const X=x0+8+i%2*98,Y=y0+38+(i>>1)*98;slotAt(g,k+":"+i,v,X,Y)})}
  for(const k in F){const[x,y]=F[k];rr(g,x-56,y-56,112,112,12,"#e9d9a4",INK,4);slotAt(g,k+":0","cervesa",x-45,y-45)}
- for(const k in P){const[n,x,y,m,b,no]=P[k],h=no?168:148,y0=y-h/2;rr(g,x-79,y0,158,h,7,"#fbf6e8",INK,4);
-  g.fillStyle="#4c4a48";g.fillRect(x-77,y0+2,154,30);txt(g,n,x,y0+17,B(18),"#fff");
-  for(let i=0;i<m;i++){const X=x+(m==1?0:i*74-37),Y=y0+72;g.beginPath();g.arc(X,Y,33,0,7);g.fillStyle="#ddd0ac";g.fill();g.strokeStyle="#8f7a50";g.lineWidth=2;g.stroke();PT[k+":"+i]={x:X/100,z:Y/100}}
-  rr(g,x-72,y0+110,144,28,5,"#f3cf6a");g.drawImage(IC.cervesa,x-70,y0+113,22,22);txt(g,b,x+11,y0+125,Z(15),INK,"center",116);if(no)txt(g,k=="warrington"?"3 o 4 jugadors":"4 jugadors",x,y0+152,Z(14,500))}}
+ // comerciants: a dalt la fitxa del que compra, a sota el lloc del seu barril i al peu el premi per gastar-lo
+ for(const k in P){const[n,x,y,m,b]=P[k],h=PH,y0=y-h/2;
+  g.save();g.shadowColor="rgba(40,50,10,.5)";g.shadowBlur=8;g.shadowOffsetY=3;rr(g,x-80,y0,160,h,9,"#efe2bd");g.restore();
+  g.save();g.beginPath();g.roundRect(x-80,y0,160,h,9);g.clip();g.fillStyle="#4c4a48";g.fillRect(x-80,y0,160,32);g.fillStyle="#f3cf6a";g.fillRect(x-80,y0+h-32,160,32);g.fillStyle=INK;g.fillRect(x-80,y0+h-34,160,2.5);g.restore();rr(g,x-80,y0,160,h,9,0,INK,4);
+  txt(g,n,x,y0+17,B(18),"#fff","center",148);
+  for(let i=0;i<m;i++){const X=x+(m==1?0:i*75-37.5),Y=y0+72,Z1=y0+134;
+   rr(g,X-35,y0+37,70,122,30,"#dccda3","#a68f5f",1.5);
+   g.beginPath();g.arc(X,Y,33,0,7);g.fillStyle="#c9b88c";g.fill();if(k=="warrington"||k=="nottingham"){txt(g,k=="warrington"?"3 o 4":"4",X,Y-8,Z(16),"#6d5a35");txt(g,"jugadors",X,Y+9,Z(13,500),"#6d5a35")}
+   recess(g,X-25,Z1-18,50,36,8,"#c9b88c");g.globalAlpha=.3;g.save();g.translate(X,Z1);g.rotate(Math.PI/2);g.drawImage(IC.cervesa,-14,-14,28,28);g.restore();g.globalAlpha=1;
+   PT[k+":"+i]={x:X/100,z:Y/100};BT[k+":"+i]={x:X/100,z:Z1/100}}
+  g.drawImage(IC.cervesa,x-75,y0+h-28,23,23);txt(g,"→",x-43,y0+h-16,Z(18));txt(g,b,x+15,y0+h-15,Z(15),INK,"center",92)}}
 function slotAt(g,id,o,X,Y){SL[id]={x:(X+45)/100,z:(Y+45)/100,o};recess(g,X,Y,90,90,6,"#e3d8bb");const v=o.split("/");g.globalAlpha=.78;
  if(v.length==1)g.drawImage(IC[v[0]],X+15,Y+15,60,60);else{g.drawImage(IC[v[0]],X+7,Y+8,40,40);g.drawImage(IC[v[1]],X+43,Y+42,40,40);g.strokeStyle="#8f7a50";g.lineWidth=2;g.beginPath();g.moveTo(X+24,Y+76);g.lineTo(X+72,Y+14);g.stroke()}g.globalAlpha=1}
 // taulers personals: posicions de les piles
@@ -385,7 +392,7 @@ function go(m,x,y,z,ry=0,rz=0,arc=0){const u=m.userData,k=[x,y,z,ry,rz].map(v=>v
  if(u.new||calm){u.new=0;m.position.set(x,y,z);m.rotation.set(0,ry,rz);dirty=true;return}
  const far=Math.hypot(x-m.position.x,z-m.position.z);u.tw={a:m.position.clone(),b:new THREE.Vector3(x,y,z),r:[m.rotation.y,m.rotation.z,ry,rz],t:performance.now(),d:180+Math.min(420,far*45)+(rz!=m.rotation.z?180:0),h:arc+Math.min(1.6,far*.16)+(rz!=m.rotation.z?.7:0)};anim.add(m)}
 const cube=()=>{const g=new THREE.ExtrudeGeometry(rounded(.88,.88,.05),{depth:.88,bevelEnabled:true,bevelSize:.06,bevelThickness:.06,bevelSegments:2,curveSegments:2});g.translate(0,0,-.44);return g};
-const G={C:cube(),coin:new THREE.CylinderGeometry(.36,.36,.075,28),mer:new THREE.CylinderGeometry(.3,.3,.09,28),bar:new THREE.LatheGeometry([[0,-.15],[.1,-.15],[.127,-.07],[.137,0],[.127,.07],[.1,.15],[0,.151]].map(p=>new THREE.Vector2(...p)),28).rotateZ(Math.PI/2)};
+const G={C:cube(),coin:new THREE.CylinderGeometry(.36,.36,.075,28),mer:new THREE.CylinderGeometry(.32,.32,.09,32),bar:new THREE.LatheGeometry([[0,-.15],[.1,-.15],[.127,-.07],[.137,0],[.127,.07],[.1,.15],[0,.151]].map(p=>new THREE.Vector2(...p)),28).rotateZ(Math.PI/2)};
 for(const k of["coin","mer"])G[k].rotateY(Math.PI/2);
 const cm={C:wood1("#34333a","rgba(8,8,12,.75)","rgba(140,138,150,.42)",.55),I:wood1("#e8742a","rgba(140,52,8,.55)","rgba(255,190,120,.55)",.6)};let bm;
 const coinM={};
@@ -408,7 +415,7 @@ function coinMat(v){if(coinM[v])return coinM[v];if(!room)light();const[f,e,k]={1
 const gL=slab(.53,.3,.07,.04),lm=[];let discs=[];
 const merM={};
 function merMat(i){if(merM[i])return merM[i];const v=SELL[i],[c,g]=canvas(100,100,2);g.fillStyle="#f1e5c3";g.fillRect(0,0,100,100);g.beginPath();g.arc(50,50,45,0,7);g.strokeStyle="#6d5530";g.lineWidth=7;g.stroke();
- if(v=="tot"){g.drawImage(IC.cotto,31,10,38,38);g.drawImage(IC.manuf,13,43,38,38);g.drawImage(IC.ceramica,50,43,38,38)}else if(v=="cap"||!v)txt(g,"Res",50,52,B(26));else g.drawImage(IC[v],21,21,58,58);
+ if(v=="tot"){g.drawImage(IC.cotto,28,7,44,44);g.drawImage(IC.manuf,9,43,43,43);g.drawImage(IC.ceramica,49,43,42,42)}else if(v=="cap"||!v)txt(g,"Res",50,52,B(26));else g.drawImage(IC[v],15,14,70,70);
  const s=rim(1),t=cartro(tex(c),.6,.6);return merM[i]=[s,t,t]}
 const hi={},labP=[],labO=[],heroes=[];let pawn,gD,gS,gB,gP,gV;
 function sync(){ // porta cada peça al lloc que diu la partida
@@ -434,7 +441,7 @@ function sync(){ // porta cada peça al lloc que diu la partida
  for(const x of["C","I"])MK[x].forEach((h,n)=>{if(S[x=="C"?"coal":"iron"][h.j]>h.z1)want[x].push(["m"+n,h.x,.19,h.z,.38])});
  for(const id in S.on){const u=S.on[id],x=T[u.k].res;for(let j=0;j<u.cu&&x;j++){const w=Math.min(3,u.cu);want[x].push([id+j,SL[id].x+(j%3-(w-1)/2)*(x=="B"?.36:.25),TH+(x=="B"?.138:.1),SL[id].z+(u.cu>3?(j<3?-.05:.22):.2),x=="B"?1:.2])}}
  const heap=(id,n,f,s=1)=>[[15,n/15|0],[5,(n%15)/5|0],[1,n%5]].forEach(([v,c],i)=>{for(let j=0;j<c;j++){const[x,z]=f(i);want[v].push([id+j,x+(j%3-1)*.012,(.0375+j*.078)*s,z,s])}});
- for(const m in S.mb)if(S.mb[m])want.B.push(["P"+m,PT[m].x,.228,PT[m].z+.2,1]);
+ for(const m in S.mb)if(S.mb[m])want.B.push(["P"+m,BT[m].x,.14,BT[m].z,1.12]);
  S.pl.forEach((p,q)=>{heap(q+"$",p.money,i=>[PU[q].x+i*.8,PU[q].z]);const o=OR[S.order.indexOf(q)];if(S.n==2)heap("s"+q,S.spent[q],i=>[o.mx-.18,o.mz-.95+i*1.02]);else heap("s"+q,S.spent[q],i=>[o.mx-.18+[-.26,.26,0][i],o.mz+[-.28,-.28,.3][i]],.66)});
  if(!drag?.loan)BKS.slice(0,S.n>2?2:1).forEach((b,z)=>[0,1].forEach(j=>want[15].push([`b${z}${j}`,b.x-.46+j*.92,.04,b.z-.25,1.05])));
  if(S.due)heap("d",S.due,i=>[PU[S.cur].x+i*.8,PU[S.cur].z+.75]);
@@ -531,9 +538,9 @@ function tilt(t){V.t=Math.min(62,Math.max(1,t));$("tilt").value=V.t;if(view)look
 const ndc=(x,y)=>{const r=cv.getBoundingClientRect();return[(x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2]};
 const mid=()=>{const a=[...ps.values()],n=a.length;return[a.reduce((s,p)=>s+p.x,0)/n,a.reduce((s,p)=>s+p.y,0)/n,n>1?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0]};
 const within=(p,o,r)=>Math.abs(p.x-o.x)<r&&Math.abs(p.z-o.z)<r;
-function pick(p){if(pend)for(const q of pend.opts){const a=q.slice(1);if(q[0]=="T"?within(p,SL[a],.45):Math.abs(p.x-PT[a].x)<.3&&Math.abs(p.z-PT[a].z-.1)<.36)return"src:"+q}
+function pick(p){if(pend)for(const q of pend.opts){const a=q.slice(1);if(q[0]=="T"?within(p,SL[a],.45):Math.abs(p.x-BT[a].x)<.36&&Math.abs(p.z-BT[a].z)<.3)return"src:"+q}
  if(onLinks(p,S.cur)&&S.lk[S.cur])return"link";if(Math.abs(p.x-BK().x)<1&&Math.abs(p.z-BK().z)<.65)return"loan";
- for(const m in S.mb)if(S.mb[m]&&Math.abs(p.x-PT[m].x)<.3&&Math.abs(p.z-PT[m].z-.1)<.36)return"beer:P"+m;
+ for(const m in S.mb)if(S.mb[m]&&Math.abs(p.x-BT[m].x)<.36&&Math.abs(p.z-BT[m].z)<.3)return"beer:P"+m;
  for(const id in S.on)if(S.on[id].k=="cervesa"&&S.on[id].cu>0&&within(p,SL[id],.45))return"beer:T"+id;
 for(const k of KS){const i=low(S.pl[S.cur],k);if(i>=0&&within(p,ST[S.cur][k][i],.52))return k}}
 const slotNear=(p,r)=>{let b=null,bd=r;for(const id in SL){const d=Math.hypot(p.x-SL[id].x,p.z-SL[id].z);if(d<bd){bd=d;b=id}}return b};
@@ -682,7 +689,7 @@ const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
 const fail=e=>{console.error(e);const l=$("load");if(l)l.textContent="No s'ha pogut obrir la taula 3D en aquest navegador."};
 if(hot?.ready)hot.ready(d=>start(d).catch(fail));else start(hot?.data).catch(fail);
 // utilitat per fer proves: posició a la pantalla d'un punt de la taula
-window.tauler={nova:(n,v)=>{mark();shown=false;selc=null;S=fresh(n,v);$("setup").hidden=true;sync();look("all",1)},llums:()=>[...Object.keys(hi).filter(i=>hi[i].visible),...(gV.visible?["desenvolupar"]:[]),...eh.flatMap((m,i)=>m.visible?[L[i][0]+"-"+L[i][1]]:[])].join(" "),enllacos:E,estat:()=>S,on:n=>n in SL?SL[n]:n=="link"?LS[S.cur]:n=="loan"?BK():n[0]=="~"?{x:PT[n.slice(1)].x,z:PT[n.slice(1)].z+.15}:n[0]=="#"?E[L.findIndex(l=>l[0]+"-"+l[1]==n.slice(1))]:n=="due"?{x:PU[S.cur].x+.8,z:PU[S.cur].z+.75}:n=="pay"?{x:OR[S.order.indexOf(S.cur)].mx,z:OR[S.order.indexOf(S.cur)].mz}:n=="dev"?DV[S.cur]:ST[S.cur][n][low(S.pl[S.cur],n)],px(n){const o=this.on(n);tmp.set(o.x,.1,o.z).project(cam);const r=cv.getBoundingClientRect();return[r.left+(tmp.x+1)/2*r.width,r.top+(1-tmp.y)/2*r.height]},info:()=>R.info.render};
+window.tauler={nova:(n,v)=>{mark();shown=false;selc=null;S=fresh(n,v);$("setup").hidden=true;sync();look("all",1)},llums:()=>[...Object.keys(hi).filter(i=>hi[i].visible),...(gV.visible?["desenvolupar"]:[]),...eh.flatMap((m,i)=>m.visible?[L[i][0]+"-"+L[i][1]]:[])].join(" "),enllacos:E,estat:()=>S,on:n=>n in SL?SL[n]:n=="link"?LS[S.cur]:n=="loan"?BK():n[0]=="~"?BT[n.slice(1)]:n[0]=="#"?E[L.findIndex(l=>l[0]+"-"+l[1]==n.slice(1))]:n=="due"?{x:PU[S.cur].x+.8,z:PU[S.cur].z+.75}:n=="pay"?{x:OR[S.order.indexOf(S.cur)].mx,z:OR[S.order.indexOf(S.cur)].mz}:n=="dev"?DV[S.cur]:ST[S.cur][n][low(S.pl[S.cur],n)],px(n){const o=this.on(n);tmp.set(o.x,.1,o.z).project(cam);const r=cv.getBoundingClientRect();return[r.left+(tmp.x+1)/2*r.width,r.top+(1-tmp.y)/2*r.height]},info:()=>R.info.render};
 // ===== Sense connexió =====
 if("serviceWorker"in navigator&&isSecureContext&&!window.claude){if(navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>location.reload(),{once:true});navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(()=>{$("off").textContent="A punt per jugar sense connexió.";navigator.storage?.persist?.()}).catch(()=>{})}
 else $("off").textContent="Aquesta còpia necessita connexió.";
