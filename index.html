@@ -46,15 +46,19 @@ button.on{background:#ffd23c}
 #form #introL{align-items:center;gap:10px;min-height:44px;margin:4px 0 0;font-size:16px}#form #introL input{flex:none;width:24px;height:24px;min-height:0;accent-color:var(--accent)}
 .go{display:flex;gap:12px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}#start{background:var(--accent);color:#fff;box-shadow:0 4px 0 #6d120d;font-size:19px;min-height:52px;flex:1}[hidden]{display:none!important}
 #act{display:flex;gap:8px;flex-wrap:wrap}#act button{background:#ffd23c}
-#hand{background:#3f6b4f;padding:14px 10px 10px;display:flex;gap:10px;align-items:stretch;justify-content:center;box-shadow:0 -4px 0 #2f523c;z-index:4}
+#hand{background:#3f6b4f;padding:14px 10px 10px;display:flex;gap:10px;align-items:stretch;justify-content:space-between;box-shadow:0 -4px 0 #2f523c;z-index:4}
 #hand[hidden]{display:none}
-.cs{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 5px;margin-top:-10px;min-width:0}.cs p{color:#fff;margin:auto}
-.cd{flex:0 0 106px;height:104px;padding:0;overflow:hidden;display:flex;flex-direction:column;border:2px solid var(--ink);background:var(--card)}
-.cd b{background:var(--g);color:#fff;font:400 13px/1.15 Bevan,Georgia,serif;padding:5px 3px;min-height:40px;display:flex;align-items:center;justify-content:center}
-.cd span{flex:1;display:flex;flex-wrap:wrap;gap:1px 5px;align-items:center;justify-content:center;padding:2px 6px}.cd svg{width:26px;height:26px}.cd.big svg{width:50px;height:50px}
+#see{margin:6px auto}.cs{flex:1 1 0;display:flex;justify-content:center;gap:clamp(4px,.7vw,8px);padding:10px 2px 5px;margin-top:-10px;min-width:0}.cs p{color:#fff;margin:auto}
+.cd{flex:1 1 0;min-width:0;max-width:128px;container-type:inline-size;height:104px;padding:0;overflow:hidden;display:flex;flex-direction:column;border:2px solid var(--ink);background:var(--card)}
+.cd{position:relative;border-radius:9px;border-color:#fffdf6;outline:1px solid #6b5a42;box-shadow:0 1px 0 #cfc2a4,0 2px 0 #fffaf0,0 3px 0 #c4b592,0 6px 9px rgba(0,0,0,.42)}
+.cd::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:7px;background:linear-gradient(125deg,rgba(255,255,255,.26),rgba(255,255,255,0) 40%,rgba(60,35,10,.08)),repeating-linear-gradient(0deg,rgba(70,45,15,.055) 0 1px,transparent 1px 2.5px),repeating-linear-gradient(90deg,rgba(70,45,15,.045) 0 1px,transparent 1px 2.5px)}
+.cd b{background:var(--g);color:#fff;font:400 13px/1.15 Bevan,Georgia,serif;font-size:min(14px,calc(122cqi / var(--l)));padding:5px 2px;min-height:40px;display:flex;align-items:center;justify-content:center}
+.cd span{flex:1;display:flex;flex-wrap:wrap;gap:1px 4px;align-items:center;justify-content:center;padding:2px 4px}.cd svg{width:min(26px,23cqi);height:min(26px,23cqi)}.cd.big svg{width:50px;height:50px}
 .cd.on{background:#fff3b8;transform:translateY(-9px);outline:4px solid #ffd23c}.cd.no{opacity:.38}
 .si{flex:none;display:flex;flex-direction:column;gap:5px;color:#fff;font-size:14px;line-height:1.2;width:112px}.si button{min-height:34px;padding:2px 8px;font-size:15px}
-#see{background:#ffd23c;font-size:18px;margin:6px}
+#see{background:#ffd23c;font-size:18px}
+@media(max-width:900px){#hand{flex-direction:column;gap:6px}.cs{flex:none}.si{width:auto;flex-direction:row;align-items:center;justify-content:flex-end;gap:10px}.si span{margin-right:auto}.si br{display:none}.si span{word-spacing:1px}.si button{min-height:40px;min-width:110px}}
+@media(max-width:600px){.cs{overflow-x:auto;justify-content:flex-start}.cd{flex:0 0 88px}}
 #pop{position:absolute;z-index:6;right:12px;bottom:12px;width:min(350px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:#e6d3a8;border:3px solid var(--ink);border-radius:8px;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px;box-shadow:0 14px 20px rgba(0,0,0,.45)}
 #pop[hidden]{display:none}
 #pop label,#pop p,#pop .w{grid-column:1/-1;margin:0}
