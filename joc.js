@@ -55,11 +55,13 @@ const RM=["I","II","III","IV","V","VI","VII","VIII"],COL=["#6b46a8","#d4660f"],S
 const PS=["shrewsbury:0","oxford:0","oxford:1","gloucester:0","gloucester:1"];
 const KS=Object.keys(T);
 let S,hist=[];
+// un barril al costat de cada fitxa de mercat que no sigui buida
+const beers=port=>Object.fromEntries(PS.map(k=>[k,port[k]>0&&port[k]<5?1:0]));
 function fresh(){const m=[1,5,2,5,4];for(let i=4;i>0;i--){const j=Math.random()*(i+1)|0;[m[i],m[j]]=[m[j],m[i]]}
- const a=Math.random()<.5?0:1;return{v:4,inc:[10,10],vp:[0,0],lk:[14,14],ln:{},era:1,cur:a,order:[a,1-a],pos:0,round:1,spent:[0,0],due:0,sel:null,msg:`Per sorteig comença el Jugador ${a+1}. Arrossega una fitxa fins al mapa.`,on:{},port:Object.fromEntries(PS.map((k,i)=>[k,m[i]])),coal:[1,2,2,2,2,2,2],iron:[0,2,2,2,2],
+ const a=Math.random()<.5?0:1;const port=Object.fromEntries(PS.map((k,i)=>[k,m[i]]));return{v:5,mb:beers(port),free:0,inc:[10,10],vp:[0,0],lk:[14,14],ln:{},era:1,cur:a,order:[a,1-a],pos:0,round:1,spent:[0,0],due:0,sel:null,msg:`Per sorteig comença el Jugador ${a+1}. Arrossega una fitxa fins al mapa.`,on:{},port,coal:[1,2,2,2,2,2,2],iron:[0,2,2,2,2],
   pl:[0,1].map(()=>({money:17,st:Object.fromEntries(KS.map(k=>[k,T[k].lv.map(l=>l.n)]))}))}}
 // partides desades amb la versió anterior: s'hi afegeixen ingressos i enllaços
-function migrate(q){if(q&&q.v==3&&q.on){q.v=4;q.inc=[10,10];q.vp=[0,0];q.lk=[14,14];q.ln={};for(const u of Object.values(q.on))if(u.flip)q.inc[u.p]+=T[u.k].lv[u.i].inc}return q}
+function migrate(q){if(q&&q.v==3&&q.on){q.v=4;q.inc=[10,10];q.vp=[0,0];q.lk=[14,14];q.ln={};for(const u of Object.values(q.on))if(u.flip)q.inc[u.p]+=T[u.k].lv[u.i].inc}if(q&&q.v==4&&q.port){q.v=5;q.mb=beers(q.port);q.free=0}return q}
 // pista: 0-10 un espai per nivell, 11-30 dos, 31-60 tres, 61-99 quatre
 const lvl=p=>p<=10?p-10:p<=30?Math.ceil((p-10)/2):p<=60?10+Math.ceil((p-30)/3):Math.min(30,20+Math.ceil((p-60)/4));
 const topOf=L=>L<=0?L+10:L<=10?10+2*L:L<=20?30+3*(L-10):L>=30?99:60+4*(L-20);
@@ -76,7 +78,7 @@ const pts=q=>Object.values(S.on).filter(t=>t.p==q&&t.flip).reduce((a,t)=>a+T[t.k
 const owes=()=>S.due?(say(`Primer paga: arrossega les £${S.due} al costat del teu personatge.`),1):0;
 const PAY=()=>S.due?` Arrossega les £${S.due} al costat del teu personatge.`:"";
 function pay2(){mark();const v=S.due;S.spent[S.cur]+=v;S.due=0;say(`Pagat. Aquesta ronda has gastat £${S.spent[S.cur]}.`)}
-function endTurn(){if(owes())return;mark();S.sel=null;S.pos++;let m="";
+function endTurn(){if(owes())return;mark();S.sel=null;S.free=0;S.pos++;let m="";
  if(S.pos>1){const g=S.spent,b=S.order,last=S.era==2&&S.round>=10;S.order=[...b].sort((x,y)=>g[x]-g[y]);m=`Fi de la ronda ${S.round}. Gastat: J1 £${g[0]}, J2 £${g[1]}. `;
   if(!last)m+=`Ingressos: J1 ${income(0)}, J2 ${income(1)}. `;S.spent=[0,0];S.pos=0;
   if(S.round>=10)m+=S.era==1?"S'ha acabat l'Era dels Canals: puntueu-la a Opcions. ":"S'ha acabat la partida: puntueu-la a Opcions. ";S.round++}
@@ -93,7 +95,7 @@ function loan(){if(owes())return 0;const L=lvl(S.inc[S.cur])-3;if(L<-10)return s
 const linkPts=i=>L[i].slice(0,2).reduce((a,k)=>a+(P[k]?2:0)+Object.entries(S.on).filter(([id,u])=>city(id)==k&&u.flip).reduce((b,[,u])=>b+T[u.k].lv[u.i].lk,0),0);
 function endEra(){if(owes())return;if(S.over)return say("La partida ja està puntuada.");mark();S.sel=null;const a=[0,0],b=[pts(0),pts(1)];for(const i in S.ln)a[S.ln[i]]+=linkPts(i);[0,1].forEach(q=>S.vp[q]+=a[q]+b[q]);
  const m=[0,1].map(q=>`J${q+1}: ${a[q]} per enllaços i ${b[q]} per fitxes, total ${S.vp[q]}`).join(". ")+". ";
- if(S.era==1){S.ln={};S.lk=[14,14];for(const id in S.on)if(S.on[id].i==0)delete S.on[id];S.era=2;S.round=1;say(m+"Comença l'Era del Ferrocarril: es retiren els canals i les fitxes de nivell I.")}
+ S.free=0;if(S.era==1){S.mb=beers(S.port);S.ln={};S.lk=[14,14];for(const id in S.on)if(S.on[id].i==0)delete S.on[id];S.era=2;S.round=1;say(m+"Comença l'Era del Ferrocarril: es retiren els canals i les fitxes de nivell I.")}
  else{S.over=1;const[x,y]=S.vp;say(m+(x==y?"Empat a punts!":`Guanya el Jugador ${x>y?1:2}!`))}}
 // ===== Regles =====
 const city=id=>id.split(":")[0];
@@ -122,17 +124,36 @@ function build(id,k){const o1=SL[id].o;
  const o=plan(l.r,city(id));if(!o)return say(NOCOAL),0;const tot=l.c+o.extra;
  if(tot>p.money)return say(`No tens prou diners: costa £${tot} i tens £${p.money}.`),0;
  mark();p.money-=tot;S.due=tot;const c=--p.st[k][i];pay(o);const n=S.on[id]={p:S.cur,k,i,c,flip:0,cu:cubes(k,i)};S.sel=null;spawn=SL[id];
- let m=`${T[k].n} ${RM[i]} construïda per £${l.c}${o.extra?` més £${o.extra} de recursos`:""}.`;
+ let m=`Fitxa construïda: ${T[k].n} ${RM[i]}, per £${l.c}${o.extra?` més £${o.extra} de recursos`:""}.`;
  if(T[k].res=="I"||T[k].res=="C"&&toPort(dist(city(id)))){const a=T[k].res=="C"?S.coal:S.iron;let g=0;for(let j=a.length-1;j>=0;j--)while(a[j]<2&&n.cu){a[j]++;n.cu--;g+=j+1}
   if(!n.cu)flip(n);p.money+=g;if(g)m+=` Cobres £${g} pels cubs venuts.`}
  say(m+PAY());return 1}
 function develop(k){if(owes())return 0;const p=S.pl[S.cur],i=low(p,k),l=T[k].lv[i];if(l.nodev)return say("Aquesta ceràmica no es pot desenvolupar."),0;
+ if(S.free){mark();S.free=0;p.st[k][i]--;S.sel=null;say(`Fitxa desenvolupada gratis: ${T[k].n} ${RM[i]}.`);return 1}
  const o=plan("I","birmingham");if(o.extra>p.money)return say("No tens prou diners per al ferro."),0;
- mark();p.money-=o.extra;S.due=o.extra;pay(o);p.st[k][i]--;S.sel=null;say(`${T[k].n} ${RM[i]} desenvolupada: gastes 1 de ferro.${PAY()}`);return 1}
-function tapBuilt(id){const u=S.on[id],I=T[u.k];if(I.res&&u.flip)return say("Aquesta fitxa ja està girada.");mark();
- if(I.res){u.cu--;if(!u.cu)flip(u);return say(u.flip?"S'ha gastat l'últim recurs: la fitxa es gira.":"Has gastat un recurs de la fitxa.")}
- if(u.flip){u.flip=0;S.inc[u.p]=Math.max(0,S.inc[u.p]-I.lv[u.i].inc);return say("La fitxa torna a estar sense vendre.")}
- flip(u);say(`Fitxa venuda: els ingressos del Jugador ${u.p+1} pugen a ${sg(lvl(S.inc[u.p]))}.`)}
+ mark();p.money-=o.extra;S.due=o.extra;pay(o);p.st[k][i]--;S.sel=null;say(`Fitxa desenvolupada: ${T[k].n} ${RM[i]}. Gastes 1 de ferro.${PAY()}`);return 1}
+function tapBuilt(id){const u=S.on[id],I=T[u.k],l=I.lv[u.i];
+ if(I.res)return say(u.flip?"Aquesta fitxa ja està girada.":I.res=="B"?"Arrossega un barril fins a la fitxa que vulguis vendre.":`${u.cu} de ${I.res=="C"?"carbó":"ferro"}: es gasta sol quan algú en necessita.`);
+ if(u.flip)return say("Aquesta fitxa ja està venuda.");if(u.p!=S.cur)return say(`Aquesta fitxa és del Jugador ${u.p+1}.`);
+ if(!markets(id).length)return say(NOMK(u));
+ if(l.b)return say(`Per vendre-la ${l.b>1?"calen "+l.b+" barrils":"cal un barril"}: arrossega'n un fins a la fitxa.`);
+ if(!owes())sell(id,[])}
+// ===== Vendes: mercats connectats que compren la fitxa, i d'on surt la cervesa =====
+const NOMK=u=>`Cap mercat connectat no compra ${T[u.k].n.toLowerCase()}.`;
+const buys=(m,k)=>{const v=SELL[S.port[m]||0];return v==k||v=="tot"};
+const markets=id=>{const d=dist(city(id));return PS.filter(m=>d[city(m)]!=null&&buys(m,S.on[id].k))};
+// src: "P"+mercat o "T"+cervesera. Torna la llista de barrils, o un text que diu per què no es pot
+function beerFor(id,src){const u=S.on[id];if(!u)return "Deixa el barril a sobre d'una fitxa per vendre-la.";const l=T[u.k].lv[u.i],d=dist(city(id)),M=markets(id),a=src.slice(1);
+ if(T[u.k].res||u.flip)return "Aquesta fitxa no es ven.";if(u.p!=S.cur)return "Només pots vendre fitxes teves.";if(!M.length)return NOMK(u);if(!l.b)return "Aquesta fitxa es ven sense cervesa: només cal tocar-la.";
+ if(src[0]=="P"&&!M.includes(a))return `${P[city(a)][0]} no hi està connectat o no la compra.`;
+ const bre=Object.entries(S.on).filter(([x,b])=>b.k=="cervesa"&&b.cu>0&&(b.p==S.cur||d[city(x)]!=null)).sort((x,y)=>(x[1].p!=S.cur)-(y[1].p!=S.cur));
+ if(src[0]=="T"&&!bre.some(([x])=>x==a))return "Aquesta cervesera és de l'altre jugador i no hi està connectada.";
+ const pool=bre.flatMap(([x,b])=>Array(b.cu).fill("T"+x));if(src[0]=="T")pool.splice(pool.indexOf(src),1);if(src[0]=="T")pool.push(...M.filter(m=>S.mb[m]).slice(0,1).map(m=>"P"+m));
+ const all=[src,...pool.slice(0,l.b-1)];return all.length<l.b?`Calen ${l.b} barrils i no n'hi ha prou.`:all}
+function sell(id,list){mark();S.sel=null;const u=S.on[id];let m="";
+ for(const b of list){const a=b.slice(1);if(b[0]=="T"){const w=S.on[a];w.cu--;if(!w.cu)flip(w)}
+  else{S.mb[a]=0;const c=city(a);if(c=="shrewsbury"){S.vp[S.cur]+=4;m+=" Shrewsbury et dona 4 punts."}else if(c=="oxford"){S.inc[S.cur]=Math.min(99,S.inc[S.cur]+2);m+=" Oxford et fa avançar 2 caselles d'ingressos."}else if(c=="gloucester"){S.free=1;m+=" Gloucester et deixa desenvolupar una fitxa gratis: arrossega-la al requadre."}}}
+ flip(u);say(`Fitxa de ${T[u.k].n.toLowerCase()} venuda. Ingressos: ${sg(lvl(S.inc[S.cur]))} per ronda.${m}`);return 1}
 
 // ===== Dibuix de les superfícies impreses =====
 const INK="#2c241c",TS=.86,TH=.11; // costat i gruix de les fitxes (1 unitat = 100 punts del mapa)
@@ -272,6 +293,7 @@ function sync(){ // porta cada peça al lloc que diu la partida
  for(const x of["C","I"])MK[x].forEach((h,n)=>{if(S[x=="C"?"coal":"iron"][h.j]>h.z1)want[x].push(["m"+n,h.x,.19,h.z,.38])});
  for(const id in S.on){const u=S.on[id],x=T[u.k].res;for(let j=0;j<u.cu&&x;j++){const w=Math.min(3,u.cu);want[x].push([id+j,SL[id].x+(j%3-(w-1)/2)*.25,TH+(x=="B"?.12:.1),SL[id].z+(u.cu>3?(j<3?-.05:.22):.2),x=="B"?1:.2])}}
  const heap=(id,n,f)=>[[15,n/15|0],[5,(n%15)/5|0],[1,n%5]].forEach(([v,c],i)=>{for(let j=0;j<c;j++){const[x,z]=f(i);want[v].push([id+j,x+(j%3-1)*.012,.0375+j*.078,z,1])}});
+ for(const m in S.mb)if(S.mb[m])want.B.push(["P"+m,PT[m].x,.21,PT[m].z+.2,1]);
  S.pl.forEach((p,q)=>{heap(q+"$",p.money,i=>[PU[q].x+i*.8,PU[q].z]);const o=OR[S.order.indexOf(q)];heap("s"+q,S.spent[q],i=>[o.mx-.18,o.mz-.95+i*1.02])});
  if(!drag?.loan)[0,1].forEach(j=>want[15].push(["b"+j,BK.x-.46+j*.92,.04,BK.z-.28+.03,1.05]));
  if(S.due)heap("d",S.due,i=>[PU[S.cur].x+i*.8,PU[S.cur].z+.75]);
@@ -289,7 +311,8 @@ function sync(){ // porta cada peça al lloc que diu la partida
  go(pawn,MX+2.85,0,MZ[S.cur]+.42);
  lab.forEach((o,q)=>{const g=o.g;if(q>1){const p=S.order[q-2];g.clearRect(0,0,110,60);txt(g,"£"+S.spent[p],55,32,B(34));o.t.needsUpdate=true;return}g.clearRect(0,0,560,60);txt(g,"£"+S.pl[q].money,20,32,B(34),INK,"left");txt(g,"Ingressos "+sg(lvl(S.inc[q])),215,32,Z(23));txt(g,"Punts",475,32,Z(22),INK,"right");hex(g,520,31,25,S.vp[q]+(S.over?0:pts(q)));o.t.needsUpdate=true});
  glow();$("msg").textContent=S.msg;$("undo").disabled=!hist.length;$("era").textContent=S.era==1?"Puntua i passa a Ferrocarril":"Puntuació final";keep();wake()}
-function glow(near){const k=drag?.k||S.sel;for(const id in hi){const ok=!!k&&k!="link"&&k!="loan"&&!S.on[id]&&SL[id].o.split("/").includes(k);hi[id].visible=ok;hi[id].material=near==id?hm[1]:hm[0]}
+function glow(near){const k=drag?.k||S.sel;for(const id in hi){const ok=!!k&&k!="beer"&&k!="link"&&k!="loan"&&!S.on[id]&&SL[id].o.split("/").includes(k);hi[id].visible=ok;hi[id].material=near==id?hm[1]:hm[0]}
+ if(drag?.k=="beer")for(const id in hi)if(S.on[id])hi[id].visible=Array.isArray(beerFor(id,drag.src));
  const kl=drag?.k=="link"||!drag&&S.sel=="link";eh.forEach((m,i)=>{m.visible=!!(kl&&linkOk(i));m.material=near===i?hm[1]:hm[0]});gB.visible=!!drag?.loan;gB.position.set(PU[S.cur].x+.8,.013,PU[S.cur].z+.38);gB.material=near=="loan"?hm[1]:hm[0];
  gD.visible=gS.visible=!!S.due&&!k;if(S.due){const o=OR[S.order.indexOf(S.cur)];gS.position.set(o.mx-.18,.013,o.mz);gS.material=near=="pay"?hm[1]:hm[0];gD.visible=!drag&&!k;gD.position.set(PU[S.cur].x+.8,.013,PU[S.cur].z+.75)}dirty=true}
 let hm,lastLink=null;const topLink=[],eh=[];
@@ -323,24 +346,31 @@ const ps=new Map();let stop=0,mv=0,st0=null,G0=null,pd=0;
 const ndc=(x,y)=>{const r=cv.getBoundingClientRect();return[(x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2]};
 const mid=()=>{const a=[...ps.values()],n=a.length;return[a.reduce((s,p)=>s+p.x,0)/n,a.reduce((s,p)=>s+p.y,0)/n,n>1?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0]};
 const within=(p,o,r)=>Math.abs(p.x-o.x)<r&&Math.abs(p.z-o.z)<r;
-function pick(p){if(onLinks(p,S.cur)&&S.lk[S.cur])return"link";if(Math.abs(p.x-BK.x)<1&&Math.abs(p.z-BK.z)<.65)return"loan";for(const k of KS){const i=low(S.pl[S.cur],k);if(i>=0&&within(p,ST[S.cur][k][i],.52))return k}}
+function pick(p){if(onLinks(p,S.cur)&&S.lk[S.cur])return"link";if(Math.abs(p.x-BK.x)<1&&Math.abs(p.z-BK.z)<.65)return"loan";
+ for(const m in S.mb)if(S.mb[m]&&Math.abs(p.x-PT[m].x)<.3&&Math.abs(p.z-PT[m].z-.1)<.36)return"beer:P"+m;
+ for(const id in S.on)if(S.on[id].k=="cervesa"&&S.on[id].cu>0&&within(p,SL[id],.45))return"beer:T"+id;
+for(const k of KS){const i=low(S.pl[S.cur],k);if(i>=0&&within(p,ST[S.cur][k][i],.52))return k}}
 const slotNear=(p,r)=>{let b=null,bd=r;for(const id in SL){const d=Math.hypot(p.x-SL[id].x,p.z-SL[id].z);if(d<bd){bd=d;b=id}}return b};
 const duePile=p=>S.due&&Math.abs(p.x-PU[S.cur].x-.8)<1.25&&Math.abs(p.z-PU[S.cur].z-.75)<.5;
 function grab(k){if(k=="pay"){const b=new THREE.Vector3(PU[S.cur].x+.8,0,PU[S.cur].z+.75),ms=[...pieces].filter(([n])=>/^x\d+\|d/.test(n)).map(([,m])=>{anim.delete(m);m.userData.free=1;return{m,o:m.position.clone().sub(b)}});
   drag={pay:1,ms,to:b.clone()};$("msg").textContent=`£${S.due}: deixa-les al costat del teu personatge.`;glow();if(view!="all"&&view!="")look("all");wake();return}
  if(owes())return;
  if(k=="loan"){const b=new THREE.Vector3(BK.x,0,BK.z),ms=[...pieces].filter(([n])=>n.startsWith("x15|b")).map(([,m])=>{anim.delete(m);m.userData.free=1;return{m,o:m.position.clone().sub(b)}});drag={pay:1,loan:1,k:"loan",ms,to:b.clone()};$("msg").textContent=`Préstec de £30: ingressos de ${sg(lvl(S.inc[S.cur]))} a ${sg(lvl(S.inc[S.cur])-3)}. Deixa'l al teu tauler.`;glow();if(view!="all"&&view!="")look("all");wake();return}
+ if(k.startsWith("beer:")){const src=k.slice(5),a=src.slice(1),m=pieces.get("xB|"+(src[0]=="P"?src:a+(S.on[a].cu-1)));if(!m){stop=1;return}anim.delete(m);S.sel=null;m.userData.free=1;drag={k:"beer",src,m,to:m.position.clone()};
+  $("msg").textContent=[...Object.keys(S.on)].some(id=>Array.isArray(beerFor(id,src)))?"Deixa el barril a sobre d'una fitxa marcada en groc per vendre-la.":"Ara mateix no pots vendre cap fitxa amb aquest barril.";glow();wake();return}
  if(k=="link"){const m=topLink[S.cur];anim.delete(m);S.sel=null;m.userData.free=1;drag={k,m,rz:S.era==2?Math.PI:0,to:m.position.clone()};$("msg").textContent=S.era==1?"Canal: £3. Deixa'l en un tram groc.":"Via: £5 i un carbó. Deixa-la en un tram groc.";glow();if(view!="all"&&view!="")look("all");wake();return}
  const p=S.pl[S.cur],i=low(p,k),m=pieces.get(`t${S.cur}${k}${i}.${p.st[k][i]-1}`);anim.delete(m);S.sel=null;m.userData.free=1;drag={k,m,to:m.position.clone()};
  const l=T[k].lv[i];$("msg").textContent=restr(l)?`Aquesta fitxa ${restr(l)}. La pots desenvolupar.`:`${T[k].n} ${RM[i]}: £${l.c}. Deixa-la en una casella groga.`;glow();if(view!="all")look("all");wake()}
 function moveDrag(x,y,touch){drag.at=[x,y,touch];const[a,b]=ndc(x,y-(touch?46:0)),g=ground(a,b,.9);if(!g)return;const t=ground(a,b,.1);
  if(drag.loan){const ok=t.x>MX&&t.x<MX+10.9&&t.z>MZ[S.cur]-.2&&t.z<MZ[S.cur]+7.7;drag.to.copy(g);if(ok!=drag.ok){drag.ok=ok;glow(ok?"loan":0)}wake();return}
+ if(drag.k=="beer"){let n=slotNear(t,.75);if(n&&!Array.isArray(beerFor(n,drag.src)))n=null;drag.near=n;drag.t=t;if(n)drag.to.set(SL[n].x,.5,SL[n].z);else drag.to.copy(g);if(drag.last!=n){drag.last=n;glow(n)}wake();return}
  if(drag.k=="link"){let b=null,d=1;E.forEach((e,i)=>{const h=Math.hypot(t.x-e.x,t.z-e.z);if(h<d&&linkOk(i)){d=h;b=i}});drag.near=b;drag.t=t;drag.ry=b!=null?E[b].a:0;if(b!=null)drag.to.set(E[b].x,.4,E[b].z);else drag.to.copy(g);if(drag.last!==b){drag.last=b;glow(b)}wake();return}
  if(drag.pay){const o=OR[S.order.indexOf(S.cur)],ok=Math.abs(t.x-o.mx+.6)<1.6&&Math.abs(t.z-o.mz)<1.9;drag.to.copy(g);if(ok!=drag.ok){drag.ok=ok;glow(ok?"pay":0)}wake();return}
  drag.near=slotNear(t,.75);if(drag.near&&(S.on[drag.near]||!SL[drag.near].o.split("/").includes(drag.k)))drag.near=null;drag.dev=within(t,DV[S.cur],.8);drag.t=t;
  if(drag.near){const s=SL[drag.near];drag.to.set(s.x,.45,s.z)}else drag.to.copy(g);
  if(drag.last!=drag.near){drag.last=drag.near;glow(drag.near)}wake()}
 function drop(cancel){if(drag.loan){const ok=drag.ok&&!cancel;drag=null;if(!ok||!loan())sync();return}
+ if(drag.k=="beer"){const{near:n,src,t,m}=drag;drag=null;m.rotation.x=0;if(cancel)return sync();if(n){sell(n,beerFor(n,src));return}const id=t&&slotNear(t,.6);say(id&&S.on[id]&&"T"+id!=src?beerFor(id,src):"El barril torna al seu lloc.");return}
  if(drag.k=="link"){const{near:n,m}=drag;drag=null;m.rotation.x=0;if(n!=null&&!cancel){lastLink=m;if(!link(n)){lastLink=null;sync()}}else say("L'enllaç torna a la pila.");return}
  if(drag.pay){const ok=drag.ok&&!cancel;drag=null;if(ok)pay2();else say(`Encara has de pagar £${S.due}.`);return}
  const{k,near,dev,t,m}=drag;drag=null;m.rotation.x=0;
@@ -357,14 +387,15 @@ function up(e){if(!ps.delete(e.pointerId))return;if(drag){if(drag.id==e.pointerI
  if(e.type=="pointerup"&&st0&&mv<8&&st0.g)tap(st0.g,st0.k)}
 cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
 cv.addEventListener("wheel",e=>{e.preventDefault();const n=ndc(e.clientX,e.clientY),a=ground(...n);free();V.d=Math.min(70,Math.max(5,V.d*Math.exp(e.deltaY*.0015)));place();const b=ground(...n);if(a&&b){V.x+=a.x-b.x;V.z+=a.z-b.z;place()}wake()},{passive:false});
-function tap(g,k){
+function tap(g,k){if(k&&k.startsWith("beer"))k=null;
  if(k=="pay")return pay2(); if(k&&owes())return;if(k=="loan")return say("Per demanar un préstec, arrossega les £30 fins al teu tauler.");
  if(k=="link"){S.sel=S.sel=="link"?null:"link";return say(S.sel?"Tens un enllaç a la mà. Arrossega'l o toca un tram groc.":"L'enllaç torna a la pila.")}
  if(S.sel=="link"){let b=null,d=.6;E.forEach((e,i)=>{const h=Math.hypot(g.x-e.x,g.z-e.z);if(h<d&&linkOk(i)){d=h;b=i}});if(b!=null)return link(b);S.sel=null;sync()}
  if(k){const l=T[k].lv[low(S.pl[S.cur],k)];S.sel=S.sel==k?null:k;return say(!S.sel?"Has tornat la fitxa al seu lloc.":restr(l)?`Aquesta fitxa ${restr(l)}, però la pots desenvolupar.`:`Tens ${T[k].n} a la mà. Arrossega-la o toca una casella groga.`)}
  const id=slotNear(g,.5);if(id){if(S.on[id])return tapBuilt(id);if(S.sel)return build(id,S.sel)}
  if(S.sel&&within(g,DV[S.cur],.7))return develop(S.sel);
- for(const p in PT)if(PS.includes(p)&&within(g,PT[p],.33)){mark();S.port[p]=((S.port[p]||0)+1)%6;return say("Has canviat la fitxa del mercat.")}
+ for(const p in PT)if(PS.includes(p)&&within(g,PT[p],.33)){if(!Object.keys(S.on).length&&!Object.keys(S.ln).length){mark();S.port[p]=((S.port[p]||0)+1)%6;S.mb=beers(S.port);return say("Has canviat la fitxa del mercat.")}
+  const v=SELL[S.port[p]||0],c=city(p);return say(v&&v!="cap"?`${P[c][0]} compra ${v=="tot"?"cotó, manufactura i ceràmica":T[v].n.toLowerCase()}.${S.mb[p]?" Si fas servir el seu barril: "+P[c][4].toLowerCase()+".":""}`:`Aquest espai de ${P[c][0]} no compra res.`)}
  for(const c in CT){const[x,z,w,h]=CT[c];if(Math.abs(g.x-x)<w&&Math.abs(g.z-z)<h)return say(`${C[c][0]}: ${C[c][4].map(v=>v.split("/").map(q=>T[q].n).join(" o ")).join(", ")}.`)}}
 
 // ===== Botons =====
@@ -378,7 +409,7 @@ document.querySelectorAll("[data-v]").forEach(e=>e.onclick=()=>look(e.dataset.v)
 [["tilt","t"],["rot","r"]].forEach(([b,k])=>$(b).oninput=e=>{V[k]=+e.target.value;view?look(view,1):place();wake()});
 ["lc","lr"].forEach(b=>$(b).onclick=async()=>{$(b).classList.toggle("on");await paintMap();mp.t.needsUpdate=true;wake()});
 $("copy").onclick=async()=>{const s=JSON.stringify(S);$("code").value=s;try{await navigator.clipboard.writeText(s);$("msg").textContent="Partida copiada. Enganxa-la a Notes per guardar-la."}catch(e){$("code").select();$("msg").textContent="Copia el text de la casella i guarda'l a Notes."}};
-const valid=q=>q&&q.v==4&&q.inc?.length==2&&q.vp?.length==2&&q.lk?.length==2&&q.ln&&Array.isArray(q.pl)&&q.pl.length==2&&q.on&&q.port&&q.order?.length==2&&q.spent?.length==2&&Number.isFinite(q.due)&&q.coal?.length==7&&q.iron?.length==5&&q.pl.every(p=>Number.isFinite(p.money)&&KS.every(k=>p.st?.[k]?.length==T[k].lv.length))&&Object.entries(q.on).every(([id,u])=>SL[id]&&T[u.k]?.lv[u.i]);
+const valid=q=>q&&q.v==5&&q.mb&&q.inc?.length==2&&q.vp?.length==2&&q.lk?.length==2&&q.ln&&Array.isArray(q.pl)&&q.pl.length==2&&q.on&&q.port&&q.order?.length==2&&q.spent?.length==2&&Number.isFinite(q.due)&&q.coal?.length==7&&q.iron?.length==5&&q.pl.every(p=>Number.isFinite(p.money)&&KS.every(k=>p.st?.[k]?.length==T[k].lv.length))&&Object.entries(q.on).every(([id,u])=>SL[id]&&T[u.k]?.lv[u.i]);
 $("load2").onclick=()=>{let q;try{q=migrate(JSON.parse($("code").value))}catch(e){}if(!valid(q)){$("msg").textContent="Aquest text no és una partida vàlida.";return}mark();S=q;$("pop").hidden=true;say("Partida recuperada.")};
 
 // ===== Preparació =====
@@ -412,7 +443,7 @@ const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
 const fail=e=>{console.error(e);const l=$("load");if(l)l.textContent="No s'ha pogut obrir la taula 3D en aquest navegador."};
 if(hot?.ready)hot.ready(d=>start(d).catch(fail));else start(hot?.data).catch(fail);
 // utilitat per fer proves: posició a la pantalla d'un punt de la taula
-window.tauler={enllacos:E,estat:()=>S,on:n=>n in SL?SL[n]:n=="link"?LS[S.cur]:n=="loan"?BK:n[0]=="#"?E[L.findIndex(l=>l[0]+"-"+l[1]==n.slice(1))]:n=="due"?{x:PU[S.cur].x+.8,z:PU[S.cur].z+.75}:n=="pay"?{x:OR[S.order.indexOf(S.cur)].mx,z:OR[S.order.indexOf(S.cur)].mz}:n=="dev"?DV[S.cur]:ST[S.cur][n][low(S.pl[S.cur],n)],px(n){const o=this.on(n);tmp.set(o.x,.1,o.z).project(cam);const r=cv.getBoundingClientRect();return[r.left+(tmp.x+1)/2*r.width,r.top+(1-tmp.y)/2*r.height]},info:()=>R.info.render};
+window.tauler={enllacos:E,estat:()=>S,on:n=>n in SL?SL[n]:n=="link"?LS[S.cur]:n=="loan"?BK:n[0]=="~"?{x:PT[n.slice(1)].x,z:PT[n.slice(1)].z+.15}:n[0]=="#"?E[L.findIndex(l=>l[0]+"-"+l[1]==n.slice(1))]:n=="due"?{x:PU[S.cur].x+.8,z:PU[S.cur].z+.75}:n=="pay"?{x:OR[S.order.indexOf(S.cur)].mx,z:OR[S.order.indexOf(S.cur)].mz}:n=="dev"?DV[S.cur]:ST[S.cur][n][low(S.pl[S.cur],n)],px(n){const o=this.on(n);tmp.set(o.x,.1,o.z).project(cam);const r=cv.getBoundingClientRect();return[r.left+(tmp.x+1)/2*r.width,r.top+(1-tmp.y)/2*r.height]},info:()=>R.info.render};
 // ===== Sense connexió =====
 if("serviceWorker"in navigator&&isSecureContext&&!window.claude){if(navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>location.reload(),{once:true});navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(()=>{$("off").textContent="A punt per jugar sense connexió.";navigator.storage?.persist?.()}).catch(()=>{})}
 else $("off").textContent="Aquesta còpia necessita connexió.";
