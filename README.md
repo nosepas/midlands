@@ -1,6 +1,6 @@
 # Midlands Industrials
 
-Joc de taula per a dos jugadors en un sol iPad, amb disseny propi. Funciona sense connexió.
+Joc de taula per a 2, 3 o 4 jugadors en un sol iPad, amb disseny propi. Funciona sense connexió.
 
 1. Obre https://nosepas.github.io/midlands/ amb Safari i internet.
 2. A **Opcions**, espera que hi digui «A punt per jugar sense connexió».

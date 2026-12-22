@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Midlands Industrials – tauler</title>
-<meta name="claude:search" content="Joc de taula econòmic en 3D per a dos jugadors, de la Revolució Industrial a les Midlands angleses. Damunt d'una taula de fusta hi ha el mapa de cartró, el mercat amb cubs de fusta i els dos taulers personals amb les fitxes apilades. Les fitxes s'agafen amb el dit, s'arrosseguen i es deixen a la ciutat. Es pot moure la taula, ampliar-la, girar-la i desfer jugades.">
+<meta name="claude:search" content="Joc de taula econòmic en 3D per a 2, 3 o 4 jugadors, de la Revolució Industrial a les Midlands angleses. Damunt d'una taula de fusta hi ha el mapa de cartró, el mercat amb cubs de fusta i els taulers personals amb les fitxes apilades. Les fitxes s'agafen amb el dit, s'arrosseguen i es deixen a la ciutat. Es pot moure la taula, ampliar-la, girar-la i desfer jugades.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icona-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -43,6 +43,7 @@ button.on{background:#ffd23c}
 #pop[hidden]{display:none}
 #pop label,#pop p,#pop .w{grid-column:1/-1;margin:0}
 #pop label{display:flex;align-items:center;gap:10px;min-height:36px}
+.nw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #pop input{flex:1;min-width:0;accent-color:var(--accent);font:500 16px Zilla,Georgia,serif}
 #pop input:not([type=range]){min-height:44px;padding:4px 10px;border:2px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}
 </style>
@@ -58,7 +59,7 @@ button.on{background:#ffd23c}
 </defs></svg>
 <div id="stage"><div id="load">S'està parant la taula…</div><canvas id="cv" aria-label="Taula de joc"></canvas>
 <div id="pop" hidden>
- <button id="new" class="w">Partida nova</button>
+ <div class="w nw"><span>Partida nova:</span><button data-n="2">2 jugadors</button><button data-n="3">3</button><button data-n="4">4</button></div>
  <button id="lc" class="on">Canals</button><button id="lr" class="on">Ferrocarrils</button>
  <button id="zo">Allunya</button><button id="zi">Apropa</button>
  <label for="tilt">Inclinació <input id="tilt" type="range" min="1" max="62" value="22"></label>
