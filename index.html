@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Midlands Industrials – tauler</title>
+<meta name="claude:search" content="Joc de taula econòmic en 3D per a dos jugadors, de la Revolució Industrial a les Midlands angleses. Damunt d'una taula de fusta hi ha el mapa de cartró, el mercat amb cubs de fusta i els dos taulers personals amb les fitxes apilades. Les fitxes s'agafen amb el dit, s'arrosseguen i es deixen a la ciutat. Es pot moure la taula, ampliar-la, girar-la i desfer jugades.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Midlands">
+<meta name="theme-color" content="#5b381d">
+<style>
+@font-face{font-family:Bevan;src:url(bevan.woff2) format("woff2")}
+@font-face{font-family:Zilla;font-weight:500;src:url(zilla500.woff2) format("woff2")}
+@font-face{font-family:Zilla;font-weight:700;src:url(zilla700.woff2) format("woff2")}
+:root{color-scheme:light;--ink:#2c241c;--card:#fbf6e8;--edge:#b89b6c;--accent:#b3261e}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#8a5a34;color:var(--ink);font:500 16px/1.35 Zilla,Georgia,serif}
+body{display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#stage{position:relative;flex:1;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;text-align:center;padding:20px}
+#bar{position:relative;z-index:5;background:#5b381d;color:#fff;padding:8px 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;box-shadow:0 -4px 0 #7d5230}
+button{font:700 16px Zilla,Georgia,serif;min-height:44px;padding:6px 14px;border:0;border-radius:7px;background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--edge);touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+button:focus-visible,input:focus-visible{outline:3px solid #ffd23c;outline-offset:2px}
+button:disabled{opacity:.45}
+button.on{background:#ffd23c}
+#end{background:var(--accent);color:#fff;box-shadow:0 4px 0 #6d120d}
+#msg{flex:1 1 220px;font-size:17px;line-height:1.25;min-height:42px;display:flex;align-items:center}
+#pop{position:absolute;z-index:6;right:12px;bottom:12px;width:min(350px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:#e6d3a8;border:3px solid var(--ink);border-radius:8px;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px;box-shadow:0 14px 20px rgba(0,0,0,.45)}
+#pop[hidden]{display:none}
+#pop label,#pop p,#pop .w{grid-column:1/-1;margin:0}
+#pop label{display:flex;align-items:center;gap:10px;min-height:36px}
+#pop input{flex:1;min-width:0;accent-color:var(--accent);font:500 16px Zilla,Georgia,serif}
+#pop input:not([type=range]){min-height:44px;padding:4px 10px;border:2px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="ic-cotto" viewBox="0 0 24 24"><path d="M12 15v7M12 19l-6-3M12 19l6-3" stroke="#5d6b2a" stroke-width="1.8" fill="none"/><g fill="#fff" stroke="#2c241c" stroke-width="1.2"><circle cx="7.5" cy="10" r="4.3"/><circle cx="16.5" cy="10" r="4.3"/><circle cx="12" cy="6.3" r="4.3"/><circle cx="12" cy="12.3" r="4.3"/></g></symbol>
+<symbol id="ic-carbo" viewBox="0 0 24 24"><path d="M6 21L11 4h2l5 17M8 15h8M9.5 10h5" fill="none" stroke="#6d4a2a" stroke-width="1.8"/><circle cx="12" cy="5" r="3.2" fill="#c9c9c9" stroke="#2c241c" stroke-width="1.2"/><path d="M1 22l3-5 4-1 3 2 2-1 4 0 3 2 3 3z" fill="#2a2a2f" stroke="#2c241c"/><path d="M5 18l3 0M14 19l3 0" stroke="#8d8d96"/></symbol>
+<symbol id="ic-ferro" viewBox="0 0 24 24"><path d="M7 22L9 7h6l2 15z" fill="#b5532f" stroke="#2c241c" stroke-width="1.2"/><path d="M8 7h8l-1-3H9z" fill="#6d3a24" stroke="#2c241c"/><path d="M10 3c-1-2 1-2 1-3 2 1 3 2 2 3z" fill="#ffb52e"/><path d="M9.5 22v-4a2.5 2.5 0 015 0v4z" fill="#ffc53d" stroke="#2c241c"/><path d="M1 22h5v-8H3l-2 2zM18 22h5v-6l-2-2h-3z" fill="#7d6b5e" stroke="#2c241c"/></symbol>
+<symbol id="ic-cervesa" viewBox="0 0 24 24"><path d="M6 3h12c3 6 3 12 0 18H6C3 15 3 9 6 3z" fill="#c98a42" stroke="#2c241c" stroke-width="1.2"/><path d="M9.5 3c-1.5 6-1.5 12 0 18M14.500 3c1.500 6 1.500 12 0 18" stroke="#8a5a26" fill="none"/><path d="M4.500 7.500h15M4.500 16.500h15" stroke="#3d3a38" stroke-width="2"/><circle cx="12" cy="12" r="1.500" fill="#2c241c"/></symbol>
+<symbol id="ic-ceramica" viewBox="0 0 24 24"><path d="M9 2h6l-1 4c5 2 5.500 8 3 12l-2 4H9l-2-4C4.500 14 5 8 10 6z" fill="#2f6fb5" stroke="#2c241c" stroke-width="1.2"/><path d="M5.800 11h12.400M6.300 15h11.400" stroke="#fff" stroke-width="1.400"/></symbol>
+<symbol id="ic-manuf" viewBox="0 0 24 24"><path d="M2 8l10-5 10 5v10l-10 5-10-5z" fill="#c9955a" stroke="#2c241c" stroke-width="1.2"/><path d="M2 8l10 5 10-5M12 13v10" fill="none" stroke="#2c241c" stroke-width="1.2"/><path d="M7 5.500l10 5v4" fill="none" stroke="#7a4b86" stroke-width="2.400"/></symbol>
+</defs></svg>
+<div id="stage"><div id="load">S'està parant la taula…</div><canvas id="cv" aria-label="Taula de joc"></canvas>
+<div id="pop" hidden>
+ <button id="era"></button><button id="new">Partida nova</button>
+ <button id="lc" class="on">Canals</button><button id="lr" class="on">Ferrocarrils</button>
+ <button id="zo">Allunya</button><button id="zi">Apropa</button>
+ <label for="tilt">Inclinació <input id="tilt" type="range" min="1" max="62" value="22"></label>
+ <label for="rot">Gir <input id="rot" type="range" min="-180" max="180" value="0"></label>
+ <button id="copy" class="w">Copia la partida</button>
+ <label for="code"><input id="code" placeholder="Enganxa aquí una partida" autocomplete="off"><button id="load2">Recupera</button></label>
+ <p id="off">Sense connexió: encara no està preparat.</p>
+</div></div>
+<div id="bar">
+ <button data-v="all">Taula</button><button data-v="map">Mapa</button><button data-v="mat">El meu tauler</button>
+ <div id="msg" aria-live="polite"></div>
+ <button id="undo">Desfer</button><button id="opt">Opcions</button><button id="end">Acabar torn</button>
+</div>
+<script type="module" src="joc.js"></script>
+</body>
+</html>
