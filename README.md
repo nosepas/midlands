@@ -4,7 +4,7 @@
 
 A fan-made digital adaptation of the board game **Brass: Birmingham**, for 2, 3 or 4 players around a single screen. The aim was never to make a computer game. It was to make a faithful digital version of the board game, one that plays very much like sitting around the real table.
 
-I made it to play with my partner in our motorhome, where there is no room for the real box and often no internet.
+I made it to play with my partner in our motorhome, so it works without an internet connection.
 
 ![The whole table: board, markets, player mats and hand of cards](captures/table.jpg)
 
