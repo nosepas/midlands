@@ -17,7 +17,9 @@ const P={warrington:["Warrington",130,230,2,"Rebs 5 £","No s'usa amb 2 jugadors
  shrewsbury:["Shrewsbury",115,900,1,"4 PV"],oxford:["Oxford",1270,1640,2,"Ingressos +2"],gloucester:["Gloucester",725,1870,2,"Desenvolupa gratis"]};
 P.nottingham[2]=395;P.nottingham[1]=1305;
 const F={farm1:[380,930],farm2:[250,1650]};
-const L="warrington stoke b,stoke leek b,leek belper r,belper derby b,derby nottingham b,stoke stone b,stone uttox r,uttox derby r,stone stafford b,stone burton b,derby burton b,stafford cannock b,burton cannock r,burton tamworth b,farm1 cannock b,cannock wolver b,cannock walsall b,wolver walsall r,wolver coalbrook b,shrewsbury coalbrook b,coalbrook kidder b,wolver dudley b,walsall birmingham b,walsall tamworth b,tamworth birmingham b,tamworth nuneaton b,nuneaton coventry b,coventry birmingham b,birmingham dudley r,dudley kidder b,birmingham redditch b,coventry oxford b,redditch oxford b,redditch gloucester b,gloucester worcester b,worcester kidder b,birmingham worcester b,farm2 worcester b".split(",").map(s=>s.split(" "));
+const L="warrington stoke b,stoke leek b,leek belper r,belper derby b,derby nottingham b,stoke stone b,stone uttox r,uttox derby r,stone stafford b,stone burton b,derby burton b,stafford cannock b,burton cannock r,burton tamworth b,farm1 cannock b,cannock wolver b,cannock walsall b,wolver walsall b,wolver coalbrook b,shrewsbury coalbrook b,coalbrook kidder b,wolver dudley b,walsall birmingham b,walsall tamworth r,tamworth birmingham b,tamworth nuneaton b,nuneaton coventry r,coventry birmingham b,birmingham dudley b,dudley kidder b,birmingham redditch r,birmingham oxford b,redditch oxford b,redditch gloucester b,gloucester worcester b,worcester kidder b - farm2,birmingham worcester b,birmingham nuneaton r,burton walsall c .36".split(",").map(s=>s.split(" "));
+// cada connexió: extrem, extrem, tipus (b canal i via, r només via, c només canal), curvatura i, si en té, tercer extrem
+const ends=i=>[L[i][0],L[i][1],...(L[i][4]?[L[i][4]]:[])],bend=(l,i)=>l[3]&&l[3]!="-"?+l[3]:((i%3)-1)*.12;
 const pos={};for(const k in C)pos[k]=C[k].slice(1,3);for(const k in P)pos[k]=P[k].slice(1,3);for(const k in F)pos[k]=F[k];
 let sd=11;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;
 function art(cOn,rOn){sd=11;
@@ -29,7 +31,7 @@ function art(cOn,rOn){sd=11;
   if(rnd()<.4)for(let i=1;i<6;i++)s+=`<path d="M${X+i*w/6} ${Y+20}l0 ${h-40}" stroke="#a9bb6c" stroke-width="2" opacity=".7"/>`}
  s+=`<path d="M-20 1010C120 1040 60 1200 230 1290S250 1500 330 1620 400 1850 330 2020" fill="none" stroke="#fff" stroke-width="40"/><path d="M-20 1010C120 1040 60 1200 230 1290S250 1500 330 1620 400 1850 330 2020" fill="none" stroke="#8cc4dd" stroke-width="30"/>`;
  // connexions
- let c="",r="";L.forEach(([a,b,t],i)=>{const[x1,y1]=pos[a],[x2,y2]=pos[b],k=((i%3)-1)*.12,d=`M${x1} ${y1}Q${(x1+x2)/2-(y2-y1)*k} ${(y1+y2)/2+(x2-x1)*k} ${x2} ${y2}`;
+ let c="",r="";L.forEach((l,i)=>{const[a,b,t]=l,[x1,y1]=pos[a],[x2,y2]=pos[b],k=bend(l,i),qx=(x1+x2)/2-(y2-y1)*k,qy=(y1+y2)/2+(x2-x1)*k,z=l[4]&&pos[l[4]],d=(z?`M${z[0]} ${z[1]}L${x1/4+qx/2+x2/4} ${y1/4+qy/2+y2/4}`:"")+`M${x1} ${y1}Q${qx} ${qy} ${x2} ${y2}`;
   if(t!="r")c+=`<path d="${d}" stroke="#fbf6e8" stroke-width="28"/><path d="${d}" stroke="#2c6f9e" stroke-width="20"/><path d="${d}" stroke="#7fc0e0" stroke-width="12"/>`;
   if(t!="c"){const o=t=="b"?' transform="translate(17 -17)"':"";r+=`<g${o}><path d="${d}" stroke="#fbf6e8" stroke-width="20"/><path d="${d}" stroke="#6b4425" stroke-width="16" stroke-dasharray="5 9"/><path d="${d}" stroke="#2c241c" stroke-width="8"/><path d="${d}" stroke="#d9cfb8" stroke-width="4"/></g>`}});
  s+=`<g fill="none">${cOn?c:""}${rOn?r:""}</g>`;
@@ -67,12 +69,14 @@ function deal(q,left){const N=q.n,d=shuffle(DECK(N));q.disc=d.splice(0,d.length-
 // un barril al costat de cada fitxa de mercat que no sigui buida
 const beers=port=>Object.fromEntries(Object.keys(port).map(k=>[k,port[k]>0&&port[k]<5?1:0]));
 function fresh(n=2){const m=shuffle(MTILES(n)),port=Object.fromEntries(SPOTS(n).map((k,i)=>[k,m[i]])),order=shuffle([...Array(n).keys()]),a=v=>Array(n).fill(v);
- return deal({v:7,n,mb:beers(port),free:0,inc:a(10),vp:a(0),lk:a(14),ln:{},era:1,cur:order[0],order,pos:0,round:1,spent:a(0),due:0,sel:null,msg:`Per sorteig comença el Jugador ${order[0]+1}. Prem «Mostra les cartes».`,on:{},port,coal:[1,2,2,2,2,2,2],iron:[0,2,2,2,2],
+ return deal({v:8,n,mb:beers(port),free:0,inc:a(10),vp:a(0),lk:a(14),ln:{},era:1,cur:order[0],order,pos:0,round:1,spent:a(0),due:0,sel:null,msg:`Per sorteig comença el Jugador ${order[0]+1}. Prem «Mostra les cartes».`,on:{},port,coal:[1,2,2,2,2,2,2],iron:[0,2,2,2,2],
   pl:a(0).map(()=>({money:17,st:Object.fromEntries(KS.map(k=>[k,T[k].lv.map(l=>l.n)]))}))},DECK(n).length-n)}
 // partides desades amb la versió anterior: s'hi afegeixen ingressos i enllaços
 function migrate(q){if(q&&q.v==3&&q.on){q.v=4;q.inc=[10,10];q.vp=[0,0];q.lk=[14,14];q.ln={};for(const u of Object.values(q.on))if(u.flip)q.inc[u.p]+=T[u.k].lv[u.i].inc}if(q&&q.v==4&&q.port){q.v=5;q.mb=beers(q.port);q.free=0}
  if(q&&q.v==5&&q.on){q.v=6;q.n=2;deal(q,Math.max(0,4*(11-q.round)-(q.era==1&&q.round==1?2:0)-q.pos*(q.era==1&&q.round==1?1:2)))}
- if(q&&q.v==6&&q.on){q.v=7;q.n=2}return q}
+ if(q&&q.v==6&&q.on){q.v=7;q.n=2}
+ // les connexions Coventry-Oxford i cervesera-Worcester no existien al tauler real: es tornen a la pila
+ if(q&&q.v==7&&q.ln){q.v=8;for(const i of[L.findIndex(l=>l[0]=="birmingham"&&l[1]=="oxford"),L.findIndex(l=>l[0]=="birmingham"&&l[1]=="nuneaton")])if(q.ln[i]!=null){q.lk[q.ln[i]]++;delete q.ln[i]}}return q}
 // pista: 0-10 un espai per nivell, 11-30 dos, 31-60 tres, 61-99 quatre
 const lvl=p=>p<=10?p-10:p<=30?Math.ceil((p-10)/2):p<=60?10+Math.ceil((p-30)/3):Math.min(30,20+Math.ceil((p-60)/4));
 const topOf=L=>L<=0?L+10:L<=10?10+2*L:L<=20?30+3*(L-10):L>=30?99:60+4*(L-20);
@@ -131,7 +135,7 @@ const place1=k=>C[k]?.[0]||P[k]?.[0]||"la cervesera rural";
 function loan(){if(owes()||!may())return 0;const L=lvl(S.inc[S.cur])-3;if(L<-10)return say("No pots demanar més préstecs: els ingressos baixarien de −10."),0;
  const h=card(()=>1,PU[S.cur].x+.8,PU[S.cur].z+.75,undefined,loan,{loan:1});if(h<0)return 0;mark();spend(h,"loan");S.sel=null;S.inc[S.cur]=topOf(L);S.pl[S.cur].money+=30;spawn={x:PU[S.cur].x+.8,z:PU[S.cur].z+.75};say(`Préstec de £30. Els teus ingressos passen a ${sg(L)} per ronda.`);return 1}
 // punts d'un enllaç: els símbols d'enllaç de les fitxes girades dels dos extrems; cada mercat en val 2
-const linkPts=i=>L[i].slice(0,2).reduce((a,k)=>a+(P[k]?2:0)+Object.entries(S.on).filter(([id,u])=>city(id)==k&&u.flip).reduce((b,[,u])=>b+T[u.k].lv[u.i].lk,0),0);
+const linkPts=i=>ends(i).reduce((a,k)=>a+(P[k]?2:0)+Object.entries(S.on).filter(([id,u])=>city(id)==k&&u.flip).reduce((b,[,u])=>b+T[u.k].lv[u.i].lk,0),0);
 function endEra(){if(owes())return;if(S.over)return say("La partida s'ha acabat. Per tornar a jugar: Opcions, Partida nova.");mark();S.sel=null;const a=Q().map(()=>0),b=Q().map(pts);for(const i in S.ln)a[S.ln[i]]+=linkPts(i);Q().forEach(q=>S.vp[q]+=a[q]+b[q]);
  const m=Q().map(q=>`J${q+1}: ${a[q]} per enllaços i ${b[q]} per fitxes, total ${S.vp[q]}`).join(". ")+". ";
  S.free=0;if(S.era==1){S.mb=beers(S.port);S.ln={};S.lk=Q().map(()=>14);for(const id in S.on)if(S.on[id].i==0)delete S.on[id];S.era=2;S.round=1;deal(S,DECK(S.n).length);shown=false;say(m+"Comença l'Era del Ferrocarril: es retiren els canals i les fitxes de nivell I.")}
@@ -140,7 +144,7 @@ function endEra(){if(owes())return;if(S.over)return say("La partida s'ha acabat.
 // ===== Regles =====
 const city=id=>id.split(":")[0];
 // distància per enllaços construïts, de qualsevol jugador
-function dist(...f){const d={},q=[...f],A={};f.forEach(x=>d[x]=0);for(const i in S.ln){const[a,b]=L[i];(A[a]??=[]).push(b);(A[b]??=[]).push(a)}while(q.length){const x=q.shift();(A[x]||[]).forEach(y=>{if(d[y]==null){d[y]=d[x]+1;q.push(y)}})}return d}
+function dist(...f){const d={},q=[...f],A={};f.forEach(x=>d[x]=0);for(const i in S.ln){const e=ends(i);e.forEach(a=>e.forEach(b=>{if(a!=b)(A[a]??=[]).push(b)}))}while(q.length){const x=q.shift();(A[x]||[]).forEach(y=>{if(d[y]==null){d[y]=d[x]+1;q.push(y)}})}return d}
 const toPort=d=>Object.keys(P).some(k=>d[k]!=null);
 function plan(r,...at){const take={},o={coal:[...S.coal],iron:[...S.iron],extra:0,take},d=dist(...at);let n=0;
  for(const x of[...r].sort()){const k=x=="C"?"carbo":"ferro",m=x=="C"?"coal":"iron";
@@ -152,14 +156,14 @@ function plan(r,...at){const take={},o={coal:[...S.coal],iron:[...S.iron],extra:
  o.n=n;return o}
 const NOCOAL="Falta carbó: cal un camí d'enllaços fins a una mina amb carbó o fins a un mercat (Shrewsbury, Oxford, Gloucester, Warrington o Nottingham).";
 // xarxa pròpia: ciutats amb fitxa teva o tocades per un enllaç teu
-const net=q=>{const n=new Set(Object.entries(S.on).filter(([,u])=>u.p==q).map(([id])=>city(id)));for(const i in S.ln)if(S.ln[i]==q){n.add(L[i][0]);n.add(L[i][1])}return n};
-const linkOk=i=>{if(S.ln[i]!=null||L[i][2]==(S.era==1?"r":"c"))return 0;const n=net(S.cur);return !n.size||n.has(L[i][0])||n.has(L[i][1])};
+const net=q=>{const n=new Set(Object.entries(S.on).filter(([,u])=>u.p==q).map(([id])=>city(id)));for(const i in S.ln)if(S.ln[i]==q)ends(i).forEach(x=>n.add(x));return n};
+const linkOk=i=>{if(S.ln[i]!=null||L[i][2]==(S.era==1?"r":"c"))return 0;const n=net(S.cur);return !n.size||ends(i).some(x=>n.has(x))};
 function link(i,mode){if(owes())return 0;const r=S.era==2,w=r?"via":"canal",[a,b]=L[i];if(!linkOk(i))return say(S.ln[i]!=null?"Aquí ja hi ha un enllaç.":`Aquí no hi pots posar cap ${w}: ha de tocar la teva xarxa.`),0;
  if(!S.lk[S.cur])return say("Ja no et queden enllaços."),0;
  const mm=lastLink||topLink[S.cur],again=md=>()=>{lastLink=mm;link(i,md)};S.sel=null;
  if(r&&S.last=="rail"&&!mode){if(S.act>=acts())mode="same";else{pend={opts:[],x:E[i].x,z:E[i].z,m:mm,picks:[],btns:[["Segona via: £10 i un barril",again("same")],["Acció nova: £5 i una carta",again("new")]]};say("Com la vols posar?");return 0}}
- const same=mode=="same";if(!same&&!may())return 0;const p=S.pl[S.cur],o=plan(r?"C":"",a,b);if(!o)return say(NOCOAL),0;if(o.ask)return askMat(o,E[i].x,E[i].z,mm,again(mode));
- let bs=null;if(same){const d=dist(a,b),c=Object.entries(S.on).filter(([x,u])=>u.k=="cervesa"&&u.cu>0&&(u.p==S.cur||d[city(x)]!=null)).map(([x])=>"T"+x);if(!c.length)return say("Per a la segona via cal un barril d'una cervesera teva, o d'una d'un altre jugador que hi estigui connectada."),0;
+ const same=mode=="same";if(!same&&!may())return 0;const p=S.pl[S.cur],o=plan(r?"C":"",...ends(i));if(!o)return say(NOCOAL),0;if(o.ask)return askMat(o,E[i].x,E[i].z,mm,again(mode));
+ let bs=null;if(same){const d=dist(...ends(i)),c=Object.entries(S.on).filter(([x,u])=>u.k=="cervesa"&&u.cu>0&&(u.p==S.cur||d[city(x)]!=null)).map(([x])=>"T"+x);if(!c.length)return say("Per a la segona via cal un barril d'una cervesera teva, o d'una d'un altre jugador que hi estigui connectada."),0;
   bs=c[0];if(c.length>1){bs=picks[o.n];if(!c.includes(bs))return ask(c,E[i].x,E[i].z,mm,"Tria d'on surt el barril.",again(mode))}}
  const tot=(r?same?10:5:3)+o.extra;if(tot>p.money)return say(`No tens prou diners: costa £${tot} i tens £${p.money}.`),0;
  let h=-1;if(!same){h=card(()=>1,E[i].x,E[i].z,mm,again(mode));if(h<0)return 0}
@@ -176,7 +180,7 @@ function why(id,k){const c=city(id),n=T[k].n,u=S.on[id],o=SL[id].o.split("/"),p=
  const q=plan(l.r,c);if(!q)return[4,NOCOAL];const tot=l.c+(q.extra||0);if(tot>p.money)return[5,`No tens prou diners: costa £${tot} i tens £${p.money}.`];return null}
 const newAct=()=>!S.over&&S.round<=RN()&&S.act<acts();
 const canDev=k=>{const i=low(S.pl[S.cur],k);if(i<0||T[k].lv[i].nodev)return false;if(S.free)return true;if(!(S.last=="dev"&&S.devn<2||newAct()))return false;const o=plan("I","birmingham");return !!o.ask||o.extra<=S.pl[S.cur].money};
-const canLink=i=>{if(!linkOk(i)||!S.lk[S.cur])return false;const o=plan(S.era==2?"C":"",L[i][0],L[i][1]);return !!o&&(S.era==2?S.act>=acts()?10:5:3)+(o.extra||0)<=S.pl[S.cur].money};
+const canLink=i=>{if(!linkOk(i)||!S.lk[S.cur])return false;const o=plan(S.era==2?"C":"",...ends(i));return !!o&&(S.era==2?S.act>=acts()?10:5:3)+(o.extra||0)<=S.pl[S.cur].money};
 // on pot anar la fitxa ara mateix; si no pot anar enlloc, explica el motiu que hi ha quedat més a prop
 const hint=k=>{const w=newAct()?Object.keys(SL).map(id=>why(id,k)):[[9,"Ja no pots construir en aquest torn."]],d=canDev(k)?" La pots desenvolupar.":"";
  return w.includes(null)?"":"Ara no la pots construir enlloc. "+(m=>m[0]==2?`Cap de les teves cartes no serveix per a ${T[k].n}.`:m[1])(w.reduce((a,b)=>b[0]>a[0]?b:a))+d};
@@ -272,7 +276,7 @@ function drawInc(g){g.fillStyle=INK;g.fillRect(0,1984,1700,256);rr(g,14,1996,167
 // lloc de cada enllaç: el tram de la connexió que queda lliure entre les dues ciutats
 const E=[];
 function layLinks(){const bx=[...Object.values(C).map(c=>[c[1],c[2],102,(40+Math.ceil(c[4].length/2)*98)/2]),...Object.values(P).map(c=>[c[1],c[2],79,c[5]?84:74]),...Object.values(F).map(c=>[c[0],c[1],56,56])];
- L.forEach(([a,b,t],i)=>{const[x1,y1]=pos[a],[x2,y2]=pos[b],k=((i%3)-1)*.12,qx=(x1+x2)/2-(y2-y1)*k,qy=(y1+y2)/2+(x2-x1)*k,at=u=>[(1-u)**2*x1+2*u*(1-u)*qx+u*u*x2+(t=="b"?6:0),(1-u)**2*y1+2*u*(1-u)*qy+u*u*y2-(t=="b"?6:0)];
+ L.forEach((l,i)=>{const[a,b,t]=l,[x1,y1]=pos[a],[x2,y2]=pos[b],k=bend(l,i),qx=(x1+x2)/2-(y2-y1)*k,qy=(y1+y2)/2+(x2-x1)*k,at=u=>[(1-u)**2*x1+2*u*(1-u)*qx+u*u*x2+(t=="b"?6:0),(1-u)**2*y1+2*u*(1-u)*qy+u*u*y2-(t=="b"?6:0)];
   let best=[.5,.5],run=null;for(let u=0;u<=1.001;u+=.01){const[x,y]=at(u),fr=!bx.some(q=>Math.abs(x-q[0])<q[2]&&Math.abs(y-q[1])<q[3]);if(fr){run??=u;if(u-run>best[1]-best[0])best=[run,u]}else run=null}
   const m=(best[0]+best[1])/2,[x,y]=at(m),[p,q]=at(m-.01),[v,w]=at(m+.01);let g=-Math.atan2(w-q,v-p);if(g>Math.PI/2)g-=Math.PI;if(g<=-Math.PI/2)g+=Math.PI;E[i]={x:x/100,z:y/100,a:g}})}
 function linkFace(q,rail){const[c,g]=canvas(120,66,2);g.fillStyle=rail?"#d9d2c2":"#8cc8e6";g.fillRect(0,0,120,66);
@@ -531,7 +535,7 @@ document.querySelectorAll("[data-v]").forEach(e=>e.onclick=()=>look(e.dataset.v)
 [["tilt","t"],["rot","r"]].forEach(([b,k])=>$(b).oninput=e=>{V[k]=+e.target.value;view?look(view,1):place();wake()});
 ["lc","lr"].forEach(b=>$(b).onclick=async()=>{$(b).classList.toggle("on");await paintMap();mp.t.needsUpdate=true;wake()});
 $("copy").onclick=async()=>{const s=JSON.stringify(S);$("code").value=s;try{await navigator.clipboard.writeText(s);$("msg").textContent="Partida copiada. Enganxa-la a Notes per guardar-la."}catch(e){$("code").select();$("msg").textContent="Copia el text de la casella i guarda'l a Notes."}};
-const valid=q=>q&&q.v==7&&[2,3,4].includes(q.n)&&Array.isArray(q.deck)&&Array.isArray(q.disc)&&q.hand?.length==q.n&&q.mb&&q.inc?.length==q.n&&q.vp?.length==q.n&&q.lk?.length==q.n&&q.ln&&Array.isArray(q.pl)&&q.pl.length==q.n&&q.on&&q.port&&q.order?.length==q.n&&q.spent?.length==q.n&&Number.isFinite(q.due)&&q.coal?.length==7&&q.iron?.length==5&&q.pl.every(p=>Number.isFinite(p.money)&&KS.every(k=>p.st?.[k]?.length==T[k].lv.length))&&Object.entries(q.on).every(([id,u])=>SL[id]&&T[u.k]?.lv[u.i]);
+const valid=q=>q&&q.v==8&&[2,3,4].includes(q.n)&&Array.isArray(q.deck)&&Array.isArray(q.disc)&&q.hand?.length==q.n&&q.mb&&q.inc?.length==q.n&&q.vp?.length==q.n&&q.lk?.length==q.n&&q.ln&&Array.isArray(q.pl)&&q.pl.length==q.n&&q.on&&q.port&&q.order?.length==q.n&&q.spent?.length==q.n&&Number.isFinite(q.due)&&q.coal?.length==7&&q.iron?.length==5&&q.pl.every(p=>Number.isFinite(p.money)&&KS.every(k=>p.st?.[k]?.length==T[k].lv.length))&&Object.entries(q.on).every(([id,u])=>SL[id]&&T[u.k]?.lv[u.i]);
 $("load2").onclick=()=>{let q;try{q=migrate(JSON.parse($("code").value))}catch(e){}if(!valid(q)){$("msg").textContent="Aquest text no és una partida vàlida.";return}mark();S=q;shown=false;selc=null;$("pop").hidden=true;say("Partida recuperada.")};
 
 // ===== Preparació =====
