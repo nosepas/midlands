@@ -677,8 +677,11 @@ for(const e of document.querySelectorAll(".flags"))e.onclick=v=>{const b=v.targe
 // el botó respon en aixecar el dit i, si el clic arriba igualment, no es compta dues vegades.
 let tapB=null,tapT=-1e4;const keyB=b=>b&&(b.id||"i"+(b.dataset.i??"")+"b"+(b.dataset.b??"")+(b.dataset.v??""));
 for(const z of["hand","bar","act","cartell"]){const e=$(z);
- e.addEventListener("pointerdown",v=>{const b=v.target.closest?.("button");tapB=v.pointerType!="mouse"&&b?{k:keyB(b),x:v.clientX,y:v.clientY,id:v.pointerId}:null});
- e.addEventListener("click",v=>{if(v.isTrusted&&performance.now()-tapT<600){v.stopImmediatePropagation();v.preventDefault()}},true)}
+ e.addEventListener("pointerdown",v=>{const b=v.target.closest?.("button");tapB=v.pointerType!="mouse"&&b?{k:keyB(b),x:v.clientX,y:v.clientY,id:v.pointerId}:null});}
+// el clic pot caure a sobre del que s'acaba d'obrir (l'ajuda, el menú…): s'atura a tota la pàgina
+// però només el clic d'aquell mateix toc: si el dit torna a tocar, el toc nou compta
+addEventListener("pointerdown",()=>{tapT=-1e4},true);
+addEventListener("click",v=>{if(v.isTrusted&&performance.now()-tapT<600){v.stopImmediatePropagation();v.preventDefault()}},true);
 addEventListener("pointercancel",()=>{tapB=null});
 addEventListener("pointerup",v=>{const t=tapB;tapB=null;if(!t||t.id!=v.pointerId||Math.hypot(v.clientX-t.x,v.clientY-t.y)>14)return;
  const b=document.elementFromPoint(v.clientX,v.clientY)?.closest("#hand button,#bar button,#act button,#cartell button");if(b&&!b.disabled&&keyB(b)==t.k){tapT=performance.now();b.click()}});
