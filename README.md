@@ -2,11 +2,17 @@
 
 **[▶ Play it here](https://nosepas.github.io/midlands/)** · free, no account, no ads, works offline
 
-A fan-made digital adaptation of the board game **Brass: Birmingham**, for 2, 3 or 4 players around a single screen. It looks and feels like a board game on a wooden table: you pick up the tiles, coins, cubes and beer barrels with your finger and drop them on the board.
+A fan-made digital adaptation of the board game **Brass: Birmingham**, for 2, 3 or 4 players around a single screen. The aim was never to make a computer game. It was to make a faithful digital version of the board game, one that plays very much like sitting around the real table.
 
 I made it to play with my partner in our motorhome, where there is no room for the real box and often no internet.
 
 ![The whole table: board, markets, player mats and hand of cards](captures/table.jpg)
+
+## It plays like the real thing
+
+You do by hand what you would do at the table. You pick up a tile from your mat and place it in a town. You carry the beer barrel to the factory you are selling. You choose the card you spend, and you put your money next to your character to pay.
+
+Dragging everything is a deliberate choice. When you move each piece yourself, you see where the coal comes from, what a sale costs and why the turn order changes. Nothing important happens behind a button without you noticing, so everyone at the table can follow what is going on.
 
 ## Good to know before you start
 
@@ -17,7 +23,7 @@ I made it to play with my partner in our motorhome, where there is no room for t
 ## Features
 
 - Full game for 2, 3 and 4 players: Canal Era and Rail Era, with scoring, tie-breaks and the short introductory game
-- Real drag and drop with touch, on a 3D table you can move, zoom and tilt
+- Wooden cubes, cardboard tiles, worn coins and beer barrels you drag with your finger, on a 3D table you can move, zoom and tilt
 - The game checks the rules for you: valid spaces light up, and it tells you why a move isn't allowed
 - Coal, iron and beer are taken according to the rules, and you choose the source whenever the rules let you
 - Undo, automatic saving, and copy and paste to keep or move a game
