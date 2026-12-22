@@ -1,8 +1,8 @@
-# Midlands Industrials
+# Midlands Industrials: an unofficial Brass: Birmingham adaptation for iPad and browser
 
 **[▶ Play it here](https://nosepas.github.io/midlands/)** · free, no account, no ads, works offline
 
-A personal project: an economic board game set in the Industrial Revolution, for 2, 3 or 4 players around a single iPad. The aim was never to make a computer game. It was to make something that plays very much like sitting around a real table.
+A fan-made digital adaptation of the board game **Brass: Birmingham**, for 2, 3 or 4 players around a single screen. The aim was never to make a computer game. It was to make a faithful digital version of the board game, one that plays very much like sitting around the real table.
 
 I made it to play with my partner in our motorhome, so it works without an internet connection.
 
@@ -60,9 +60,9 @@ To update it, open the game once while online, close it and open it again. Your 
 
 Drag a tile from your mat to a yellow space, choose the card you spend, and pay. Changed your mind? Drag the piece back to your mat before letting go, or use the undo arrow.
 
-## Credits
+## About Brass: Birmingham
 
-This is a non-commercial fan project based on the rules of *Brass: Birmingham*, designed by Gavan Brown, Matt Tolman and Martin Wallace and published by Roxley Games. It is **not affiliated with, endorsed by or sponsored by** them. If you hold rights in the game and have any concern, please open an issue and I will deal with it promptly. If you like the game, please buy the original.
+*Brass: Birmingham* was designed by Gavan Brown, Matt Tolman and Martin Wallace, and is published by Roxley Games. This is a non-commercial fan project. It is **not affiliated with, endorsed by or sponsored by** Roxley Games or the designers, and the name is used only to say which game it adapts. If you enjoy it, please buy the original: it's a wonderful game.
 
 ## For developers
 
