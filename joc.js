@@ -266,7 +266,9 @@ const canvas=(w,h,s)=>{const c=document.createElement("canvas");c.width=w*s;c.he
 const rr=(g,x,y,w,h,r,f,st,lw)=>{g.beginPath();g.roundRect(x,y,w,h,r);if(f){g.fillStyle=f;g.fill()}if(st){g.strokeStyle=st;g.lineWidth=lw;g.stroke()}};
 const txt=(g,s,x,y,font,f=INK,al="center",mw)=>{g.font=font;g.fillStyle=f;g.textAlign=al;g.textBaseline="middle";g.fillText(s,x,y,mw)};
 const B=n=>`${n}px Bevan`,Z=(n,w=700)=>`${w} ${n}px Zilla`;
-const hex=(g,x,y,r,s,f=INK,c="#fff")=>{g.beginPath();for(let i=0;i<6;i++){const a=Math.PI/3*i+Math.PI/6;g.lineTo(x+r*Math.cos(a),y+r*Math.sin(a)*1.05)}g.fillStyle=f;g.fill();txt(g,s,x,y+1,B(r*1.02),c)};
+// número centrat per la tinta de les xifres, no per la caixa de la lletra
+const numC=(g,s,x,y,font,f=INK)=>{g.font=font;g.fillStyle=f;g.textAlign="left";g.textBaseline="alphabetic";const m=g.measureText(s=""+s);g.fillText(s,x-(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2,y+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2)};
+const hex=(g,x,y,r,s,f=INK,c="#fff")=>{g.beginPath();for(let i=0;i<6;i++){const a=Math.PI/3*i+Math.PI/6;g.lineTo(x+r*Math.cos(a),y+r*Math.sin(a)*1.05)}g.fillStyle=f;g.fill();numC(g,s,x,y,B(r*1.02),c)};
 const recess=(g,x,y,w,h,r,f)=>{rr(g,x,y,w,h,r,f);g.save();g.clip();g.shadowColor="rgba(50,30,5,.65)";g.shadowBlur=9;g.shadowOffsetY=4;g.lineWidth=6;g.strokeStyle="#8f7a50";g.beginPath();g.roundRect(x-3,y-3,w+6,h+6,r);g.stroke();g.restore();rr(g,x,y,w,h,r,0,"#8f7a50",1.5)};
 const CUB={C:"#25252a",I:"#e8762a",B:"#b97a34"};
 const sq=(g,x,y,s,k)=>k=="B"?g.drawImage(IC.cervesa,x-s*.15,y-s*.15,s*1.3,s*1.3):rr(g,x,y,s,s,s*.12,CUB[k],"rgba(0,0,0,.6)",s*.09);
@@ -349,7 +351,7 @@ function hero(q){const[c,g]=canvas(110,140,3),E=(x,y,a,b,f)=>{g.beginPath();g.el
  E(46,64,2.6,3,INK);E(64,64,2.6,3,INK);g.strokeStyle="#9d4d34";g.lineWidth=2;g.beginPath();g.arc(55,q%2?74:75,5,.3,2.8);g.stroke();
  g.strokeStyle=COL[q];g.lineWidth=9;g.strokeRect(0,0,110,140);hex(g,91,119,14,q+1);return c}
 // fitxes: columna esquerra, el que costa; columna dreta, el que es rep
-const gold=(g,x,y,r,n)=>{g.beginPath();g.arc(x,y,r,0,7);g.fillStyle="#f2c84f";g.fill();g.strokeStyle="#8a5f10";g.lineWidth=r*.16;g.stroke();txt(g,"+"+n,x,y+r*.07,B(r*.98))};
+const gold=(g,x,y,r,n)=>{g.beginPath();g.arc(x,y,r,0,7);g.fillStyle="#f2c84f";g.fill();g.strokeStyle="#8a5f10";g.lineWidth=r*.16;g.stroke();numC(g,"+"+n,x,y,B(r*.98))};
 const lkIcon=(g,x,y,w)=>{g.strokeStyle=INK;g.lineWidth=w*.17;g.beginPath();g.moveTo(x-w/2,y);g.lineTo(x+w/2,y);g.stroke();[-1,1].forEach(z=>{g.beginPath();g.arc(x+z*w/2,y,w*.24,0,7);g.fillStyle="#fff";g.fill();g.stroke()})};
 // fons del color del jugador; un cop girada, la meitat de dalt és negra
 function face(k,i,q,back){const l=T[k].lv[i],[c,g]=canvas(100,100,3.4),pill=(x,y,w,h)=>rr(g,x-w/2,y-h/2,w,h,h/2,CREAM,INK,1.4),disc=(x,y,r)=>{g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=CREAM;g.fill();g.strokeStyle=INK;g.lineWidth=1.8;g.stroke()};
@@ -359,7 +361,7 @@ function face(k,i,q,back){const l=T[k].lv[i],[c,g]=canvas(100,100,3.4),pill=(x,y
  else{
   disc(50,41,19.5);g.drawImage(IC[k],35,26,30,30);
   // costa: diners i cubs
-  g.beginPath();g.arc(16.5,17.5,12.5,0,7);g.fillStyle="#f1f1ee";g.fill();g.strokeStyle=INK;g.lineWidth=1.8;g.stroke();txt(g,l.c,16.5,18.5,B(13.5));
+  g.beginPath();g.arc(16.5,17.5,12.5,0,7);g.fillStyle="#f1f1ee";g.fill();g.strokeStyle=INK;g.lineWidth=1.8;g.stroke();numC(g,l.c,16.5,17.5,B(13.5));
   [...l.r].forEach((x,j)=>{rr(g,9,33+j*16.5,15,15,3,CREAM);sq(g,10.7,34.7+j*16.5,11.6,x)});
   // cervesa que cal per vendre
   for(let j=0;j<(l.b||0);j++)sq(g,58-j*11,7,10.5,"B");
