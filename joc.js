@@ -371,7 +371,7 @@ function face(k,i,q,back){const l=T[k].lv[i],[c,g]=canvas(100,100,3.4),pill=(x,y
   if(l.p){const n=Math.min(3,l.p),f=Math.ceil(l.p/3);rr(g,50-n*5.4-1.6,63,n*10.8+3.2,f*10.8+3.2,3,CREAM);for(let j=0;j<l.p;j++)sq(g,50-n*5.4+.7+j%3*10.8,65.3+(j/3|0)*10.8,9.4,I2(k))}
   else if(k=="cervesa"){rr(g,32,63,36,17,5,CREAM);if(!i)sq(g,44,65.5,12,"B");else{sq(g,34,66.5,10,"B");txt(g,"/",47.5,72,Z(13));sq(g,50,67,8.6,"B");sq(g,58,67,8.6,"B")}}
   else if(l.nodev){disc(50,73,11);g.beginPath();g.arc(50,71.5,4.6,0,7);g.fillStyle="#ffd23c";g.fill();g.fillStyle="#6d6e69";g.fillRect(48,75.5,4,3.6);g.strokeStyle="#c0221a";g.lineWidth=2.4;g.beginPath();g.arc(50,73,9,0,7);g.moveTo(43.7,66.7);g.lineTo(56.3,79.3);g.stroke()}
-  const w=l.canal?tx`Canals`:l.rail?tx`Tren`:"";if(w)txt(g,w,50,91,Z(11),"#fff","center",38)}
+  const w=l.canal?tx`Canals`:l.rail?tx`Tren`:"";if(w)txt(g,w,50,l.p>3?93.5:91,Z(l.p>3?10:11),"#fff","center",38)}
  g.strokeStyle="rgba(20,14,8,.55)";g.lineWidth=3;g.strokeRect(0,0,100,100);txt(g,RM[i],back?7:32,13,B(back?13:11.5),"#fff","left",back?22:l.b>1?13:l.b?22:26);
  return c}
 const I2=k=>T[k].res;
