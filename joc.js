@@ -263,7 +263,7 @@ function linkFace(q,rail){const[c,g]=canvas(120,66,2);g.fillStyle=rail?"#d9d2c2"
  g.strokeStyle=COL[q];g.lineWidth=9;g.strokeRect(0,0,120,66);return c}
 const BK={x:MX+5.45,z:11.13},LS=[0,1].map(q=>({x:MX+10.3,z:MZ[q]+1.42})),onLinks=(p,q)=>Math.abs(p.x-LS[q].x)<.5&&Math.abs(p.z-LS[q].z)<.75;
 function drawBank(g){rr(g,0,0,MW,170,10,"#c9dccb",INK,8);txt(g,"Banc",36,46,B(32),INK,"left");txt(g,"Préstec: arrossega les £30 al teu tauler",36,94,Z(20),INK,"left");txt(g,"Els ingressos baixen 3 nivells",36,124,Z(20,500),INK,"left");recess(g,450,28,190,114,8,"rgba(60,90,70,.25)");txt(g,"£30",672,86,B(34),INK,"left");[["Pila",840],["Descart",985]].forEach(([n,x])=>{recess(g,x-39,16,78,112,6,"rgba(60,90,70,.25)");txt(g,n,x,146,Z(18))})}
-let pile=[];
+let pile=[],cnt=[];
 // personatges propis, un per jugador
 function hero(q){const[c,g]=canvas(110,140,3),E=(x,y,a,b,f)=>{g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fillStyle=f;g.fill()};g.fillStyle=COL2[q];g.fillRect(0,0,110,140);
  g.fillStyle=COL[q];g.beginPath();g.moveTo(12,140);g.quadraticCurveTo(16,98,55,96);g.quadraticCurveTo(94,98,98,140);g.fill();
@@ -277,14 +277,20 @@ const lkIcon=(g,x,y,w)=>{g.strokeStyle=INK;g.lineWidth=w*.17;g.beginPath();g.mov
 function face(k,i,q,back){const l=T[k].lv[i],[c,g]=canvas(100,100,3.4);
  g.fillStyle=back?"#efe3c4":T[k].f;g.fillRect(0,0,100,100);
  if(back){g.fillStyle=INK;g.fillRect(0,0,100,47);g.drawImage(IC[k],29,8,40,40);hex(g,23,73,16,l.vp);gold(g,l.lk?52:62,73,15,l.inc);for(let j=0;j<l.lk;j++)lkIcon(g,80,l.lk>1?66+j*14:73,13)}
- else{g.fillStyle="rgba(150,30,20,.2)";g.fillRect(0,0,30,100);g.fillStyle="rgba(255,255,255,.6)";g.fillRect(69,0,31,100);g.drawImage(IC[k],30,12,39,39);
-  for(let j=0;j<(l.b||0);j++)sq(g,(l.b>1?8.5:12)+j*10.5,24,l.b>1?9:12,"B");
-  [...l.r].forEach((x,j)=>sq(g,12,53-j*14,11,x));
-  g.beginPath();g.arc(18,80,12,0,7);g.fillStyle="#ececea";g.fill();g.strokeStyle="#6d6e69";g.lineWidth=1.6;g.stroke();txt(g,l.c,18,81,B(12.5));
-  hex(g,83,22,11.5,l.vp);gold(g,83,49,11,l.inc);for(let j=0;j<l.lk;j++)lkIcon(g,83,(l.lk>1?71:77)+j*12,11);
-  if(l.p){sq(g,36,60,12,I2(k));txt(g,"×"+l.p,51,67,Z(14),INK,"left")}else if(k=="cervesa"){sq(g,36,60,12,"B");txt(g,i?"×1-2":"×1",50,67,Z(i?11:14),INK,"left",19)}
-  const w=l.canal?"Canals":l.rail?"Tren":l.nodev?"Fixa":"";if(w)txt(g,w,50,86,Z(11),"#9d1b14","center",37)}
- g.strokeStyle=COL[q];g.lineWidth=11;g.strokeRect(0,0,100,100);txt(g,RM[i],8,14,B(13),back?"#fff":INK,"left",22);
+ else{g.fillStyle="rgba(150,30,20,.2)";g.fillRect(0,0,29,100);g.fillStyle="rgba(255,255,255,.62)";g.fillRect(70,0,30,100);g.drawImage(IC[k],32,23,37,37);
+  // costa: diners i cubs
+  g.beginPath();g.arc(17.5,19,11.5,0,7);g.fillStyle="#ececea";g.fill();g.strokeStyle="#6d6e69";g.lineWidth=1.6;g.stroke();txt(g,l.c,17.5,20,B(12.5));
+  [...l.r].forEach((x,j)=>sq(g,11.5,35+j*15,12,x));
+  // cervesa que cal per vendre
+  for(let j=0;j<(l.b||0);j++)sq(g,58-j*10,9,10,"B");
+  // es rep: punts, ingressos i enllaços
+  hex(g,83,20,11.5,l.vp);gold(g,83,47,11,l.inc);for(let j=0;j<l.lk;j++)lkIcon(g,83,(l.lk>1?69:75)+j*12,11);
+  // produeix: cubs o barrils
+  if(l.p)for(let j=0;j<l.p;j++)sq(g,34.5+j%3*11,62+(j/3|0)*11,9.5,I2(k));
+  else if(k=="cervesa"){if(!i)sq(g,44,63,14,"B");else{sq(g,31,64,12,"B");txt(g,"/",47,71,Z(14));sq(g,50,64,10,"B");sq(g,60,64,10,"B")}}
+  else if(l.nodev){g.beginPath();g.arc(50,72,5.2,0,7);g.fillStyle="#ffe27a";g.fill();g.fillStyle="#6d6e69";g.fillRect(47.6,76.5,4.8,4);g.strokeStyle="#c0221a";g.lineWidth=2.4;g.beginPath();g.arc(50,73,9.5,0,7);g.moveTo(43.3,66.3);g.lineTo(56.7,79.7);g.stroke()}
+  const w=l.canal?"Canals":l.rail?"Tren":"";if(w)txt(g,w,49.5,90,Z(10.5),"#9d1b14","center",37)}
+ g.strokeStyle=COL[q];g.lineWidth=11;g.strokeRect(0,0,100,100);txt(g,RM[i],back?9:32,15,B(12),back?"#fff":INK,"left",back?24:l.b>1?14:k=="manuf"?22:24);
  return c}
 const I2=k=>T[k].res;
 
@@ -311,7 +317,7 @@ const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 function go(m,x,y,z,ry=0,rz=0,arc=0){const u=m.userData,k=[x,y,z,ry,rz].map(v=>v.toFixed(3)).join();if(u.k==k&&!u.free)return;u.k=k;u.free=0;
  if(u.new||calm){u.new=0;m.position.set(x,y,z);m.rotation.set(0,ry,rz);dirty=true;return}
  const far=Math.hypot(x-m.position.x,z-m.position.z);u.tw={a:m.position.clone(),b:new THREE.Vector3(x,y,z),r:[m.rotation.y,m.rotation.z,ry,rz],t:performance.now(),d:180+Math.min(420,far*45)+(rz!=m.rotation.z?180:0),h:arc+Math.min(1.6,far*.16)+(rz!=m.rotation.z?.7:0)};anim.add(m)}
-const G={C:new THREE.BoxGeometry(1,1,1),coin:new THREE.CylinderGeometry(.36,.36,.075,28),mer:new THREE.CylinderGeometry(.3,.3,.09,28),bar:new THREE.CylinderGeometry(.1,.1,.24,14)};
+const G={C:new THREE.BoxGeometry(1,1,1),coin:new THREE.CylinderGeometry(.36,.36,.075,28),mer:new THREE.CylinderGeometry(.3,.3,.09,28),bar:new THREE.LatheGeometry([[0,-.15],[.1,-.15],[.127,-.07],[.137,0],[.127,.07],[.1,.15],[0,.151]].map(p=>new THREE.Vector2(...p)),18).rotateZ(Math.PI/2)};
 for(const k of["coin","mer"])G[k].rotateY(Math.PI/2);
 const cm={C:mat({color:"#2b2b31"},.5),I:mat({color:"#ec7a2c"},.6)};let bm;
 const coinM={};
@@ -343,9 +349,9 @@ function sync(){ // porta cada peça al lloc que diu la partida
  // cubs, barrils i monedes: es reaprofiten les peces que sobren perquè es vegin moure
  const want={C:[],I:[],B:[],15:[],5:[],1:[]};
  for(const x of["C","I"])MK[x].forEach((h,n)=>{if(S[x=="C"?"coal":"iron"][h.j]>h.z1)want[x].push(["m"+n,h.x,.19,h.z,.38])});
- for(const id in S.on){const u=S.on[id],x=T[u.k].res;for(let j=0;j<u.cu&&x;j++){const w=Math.min(3,u.cu);want[x].push([id+j,SL[id].x+(j%3-(w-1)/2)*.25,TH+(x=="B"?.12:.1),SL[id].z+(u.cu>3?(j<3?-.05:.22):.2),x=="B"?1:.2])}}
+ for(const id in S.on){const u=S.on[id],x=T[u.k].res;for(let j=0;j<u.cu&&x;j++){const w=Math.min(3,u.cu);want[x].push([id+j,SL[id].x+(j%3-(w-1)/2)*(x=="B"?.36:.25),TH+(x=="B"?.138:.1),SL[id].z+(u.cu>3?(j<3?-.05:.22):.2),x=="B"?1:.2])}}
  const heap=(id,n,f)=>[[15,n/15|0],[5,(n%15)/5|0],[1,n%5]].forEach(([v,c],i)=>{for(let j=0;j<c;j++){const[x,z]=f(i);want[v].push([id+j,x+(j%3-1)*.012,.0375+j*.078,z,1])}});
- for(const m in S.mb)if(S.mb[m])want.B.push(["P"+m,PT[m].x,.21,PT[m].z+.2,1]);
+ for(const m in S.mb)if(S.mb[m])want.B.push(["P"+m,PT[m].x,.228,PT[m].z+.2,1]);
  S.pl.forEach((p,q)=>{heap(q+"$",p.money,i=>[PU[q].x+i*.8,PU[q].z]);const o=OR[S.order.indexOf(q)];heap("s"+q,S.spent[q],i=>[o.mx-.18,o.mz-.95+i*1.02])});
  if(!drag?.loan)[0,1].forEach(j=>want[15].push(["b"+j,BK.x-.46+j*.92,.04,BK.z-.28+.03,1.05]));
  if(S.due)heap("d",S.due,i=>[PU[S.cur].x+i*.8,PU[S.cur].z+.75]);
@@ -360,6 +366,7 @@ function sync(){ // porta cada peça al lloc que diu la partida
  spawn=null;
  for(const id in PT){const i=S.port[id]||0,key="p"+id;let m=pieces.get(key);if(!m){m=mesh(G.mer,merMat(i));m.userData.new=1;pieces.set(key,m);sc.add(m)}m.visible=!!i;if(i)m.material=merMat(i);go(m,PT[id].x,.045,PT[id].z)}
  [0,1].forEach(q=>{const o=OR[S.order.indexOf(q)];go(heroes[q],o.x,.06,o.z)});
+ cnt.forEach((o,q)=>{const key=JSON.stringify(S.pl[q].st);if(o.k==key)return;o.k=key;const g=o.g;g.clearRect(0,0,MW,MH);KS.forEach(k=>T[k].lv.forEach((l,i)=>{const n=S.pl[q].st[k][i],a=ST[q][k][i],x=(a.x-MX)*100,y=(a.z-MZ[q])*100+62;if(!n)return;rr(g,x-23,y-13,46,26,13,"#fff",INK,2.5);txt(g,"×"+n,x,y+1,B(19))}));o.t.needsUpdate=true});
  pile.forEach((o,i)=>{const n=(i?S.disc:S.deck).length,h=Math.max(.02,n*.014);o.m.visible=n>0;o.m.scale.y=h;o.m.position.y=h/2;if(i&&n){const c=S.disc[n-1],k=c.slice(2),g=o.g;rr(g,0,0,70,104,0,"#fbf6e8");if(c[0]=="L"){g.fillStyle=G5[C[k][3]];g.fillRect(0,0,70,30);txt(g,C[k][0],35,16,B(11),"#fff","center",64);[...new Set(C[k][4].join("/").split("/"))].slice(0,4).forEach((x,j)=>g.drawImage(IC[x],8+j%2*28,38+(j>>1)*30,26,26))}else{g.drawImage(IC[k],10,18,50,50);txt(g,T[k].n,35,84,Z(12),INK,"center",64)}o.t.needsUpdate=true}});
  go(pawn,MX+2.85,0,MZ[S.cur]+.42);
  lab.forEach((o,q)=>{const g=o.g;if(q>1){const p=S.order[q-2];g.clearRect(0,0,110,60);txt(g,"£"+S.spent[p],55,32,B(34));o.t.needsUpdate=true;return}g.clearRect(0,0,560,60);txt(g,"£"+S.pl[q].money,20,32,B(34),INK,"left");txt(g,"Ingressos "+sg(lvl(S.inc[q])),215,32,Z(23));txt(g,"Punts",475,32,Z(22),INK,"right");hex(g,520,31,25,S.vp[q]+(S.over?0:pts(q)));o.t.needsUpdate=true});
@@ -501,10 +508,11 @@ async function start(d){
  mp={t:tex(mc)};const mb=mesh(slab(17,22.4,.2,.1),[edge,mat({map:mp.t}),mat({color:"#8f7448"})]);mb.position.set(8.5,-.1,11.2);sc.add(mb);
  board(MW,170,MX,10.28,drawBank,1.6);[0,1].forEach(q=>board(MW,MH,MX,MZ[q],g=>drawMat(g,q),1.8));
  [0,1].forEach(q=>{const[c,g]=canvas(560,60,2),t=tex(c),m=new THREE.Mesh(new THREE.PlaneGeometry(5.6,.6),mat({map:t,transparent:true,polygonOffset:true,polygonOffsetFactor:-2}));m.receiveShadow=true;m.rotation.x=-Math.PI/2;m.position.set(MX+7.9,.006,MZ[q]+.42);sc.add(m);lab.push({g,t})});
- {const[c,g]=canvas(64,64,1);g.fillStyle="#b97a34";g.fillRect(0,0,64,64);g.fillStyle="#3d3027";g.fillRect(0,12,64,8);g.fillRect(0,44,64,8);const e=mat({color:"#d9a15c"});bm=[mat({map:tex(c)}),e,e]}
+ {const[c,g]=canvas(60,60,1);g.fillStyle="#cf9242";g.fillRect(0,0,60,60);g.fillStyle="#a86f2a";for(let x=0;x<60;x+=6)g.fillRect(x,10,1.2,40);g.fillStyle="#ecc27f";g.fillRect(0,0,60,9);g.fillRect(0,51,60,9);g.fillStyle="#38302a";g.fillRect(0,13,60,5);g.fillRect(0,42,60,5);bm=mat({map:tex(c)},.6)}
  [0,1].forEach(i=>{const[c,g]=canvas(110,60,2),t=tex(c),m=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.6),mat({map:t,transparent:true}));m.receiveShadow=true;m.rotation.x=-Math.PI/2;m.position.set(14.79,.006,OR[i].z+1.68);sc.add(m);lab.push({g,t})});
  [0,1].forEach(q=>{const f=mat({map:tex(hero(q))}),m=mesh(slab(1.02,1.3,.12,.06),[edge,f,edge]);m.userData.new=1;sc.add(m);heroes.push(m)});
  [0,1].forEach(q=>{lm[q]=[0,1].map(b=>mat({map:tex(linkFace(q,b))},.7));const[c,g]=canvas(60,60,2);g.fillStyle=COL[q];g.fillRect(0,0,60,60);txt(g,"£",30,32,B(34),"#fff");const e=mat({color:COL[q]}),f=mat({map:tex(c)}),m=mesh(new THREE.CylinderGeometry(.155,.155,.08,24).rotateY(Math.PI/2),[e,f,f]);m.userData.new=1;sc.add(m);discs.push(m)});
+ [0,1].forEach(q=>{const[c,g]=canvas(MW,MH,1.6),t=tex(c),m=new THREE.Mesh(new THREE.PlaneGeometry(MW/100,MH/100),mat({map:t,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));m.receiveShadow=true;m.rotation.x=-Math.PI/2;m.position.set(MX+MW/200,.004,MZ[q]+MH/200);sc.add(m);cnt.push({g,t})});
  [0,1].forEach(i=>{const[c,g]=canvas(70,104,3);if(!i){g.fillStyle="#2f6f5e";g.fillRect(0,0,70,104);g.strokeStyle="#f3cf6a";g.lineWidth=3;g.strokeRect(6,6,58,92);g.drawImage(IC.ferro,13,30,44,44)}const t=tex(c),e=mat({color:"#efe9dc"}),m=mesh(slab(.7,1.04,1,.05),[e,mat({map:t}),e]);m.position.set(MX+(i?9.85:8.4),0,11);sc.add(m);pile.push({m,g,t})});
  pawn=mesh(new THREE.LatheGeometry([[0,0],[.2,0],[.2,.07],[.1,.15],[.07,.34],[.13,.37],[.07,.4],[.13,.47],[.14,.55],[.09,.64],[0,.67]].map(p=>new THREE.Vector2(...p)),24),mat({color:"#b3261e"},.4));pawn.userData.new=1;sc.add(pawn);
  hm=["#ffd23c","#5fd35a"].map(f=>{const[c,g]=canvas(110,110,1);rr(g,7,7,96,96,9,f+"66",f,10);return new THREE.MeshBasicMaterial({map:tex(c),transparent:true,depthWrite:false})});
