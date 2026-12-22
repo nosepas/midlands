@@ -130,7 +130,7 @@ const low=(p,k)=>p.st[k].findIndex(n=>n>0);
 const restr=l=>S.era==2&&l.canal?tx`només es construeix a l'Era dels Canals`:S.era==1&&l.rail?tx`només es construeix a l'Era del Ferrocarril`:"";
 const cubes=(k,i)=>{const I=T[k],l=I.lv[i];return !I.res?0:I.res=="B"?(i==0||S.era==1?1:2):l.p};
 const pts=q=>Object.values(S.on).filter(t=>t.p==q&&t.flip).reduce((a,t)=>a+T[t.k].lv[t.i].vp,0);
-const owes=()=>S.debt!=null?(say(tx`Primer, ${nom(S.debt)} ha de vendre una fitxa per pagar £${-S.pl[S.debt].money}. Toca una de les marcades en groc.`),1):S.due?(say(tx`Primer paga: arrossega les £${S.due} al costat del teu personatge.`),1):0;
+const owes=()=>S.debt!=null?(say(tx`Primer, ${nom(S.debt)} ha de vendre una fitxa per pagar £${-S.pl[S.debt].money}. Toca una de les marcades en groc.`),1):S.due?(say(tx`Primer paga: arrossega les £${S.due} al costat del teu personatge.`),$("paga")?.classList.add("shake"),1):0;
 const PAY=()=>S.due?tx` Arrossega les £${S.due} al costat del teu personatge.`:"";
 function pay2(){mark();const v=S.due;S.spent[S.cur]+=v;S.due=0;say(tx`Pagat. Aquesta ronda has gastat £${S.spent[S.cur]}.`)}
 function endTurn(){if(owes())return;if(S.round>RN())return endEra();const left=acts()-S.act;
@@ -480,7 +480,13 @@ function sync(){ // porta cada peça al lloc que diu la partida
  pile.forEach((o,i)=>{const n=(i?S.disc:S.deck).length,h=Math.max(.02,n*.014);o.m.visible=n>0;o.m.scale.y=h;o.m.position.y=h/2;if(i&&n&&S.era==1&&n<=S.n)back(o.g),o.t.needsUpdate=true;else if(i&&n){const c=S.disc[n-1],k=c.slice(2),g=o.g;rr(g,0,0,70,104,0,"#fbf6e8");if(c[0]=="L"){g.fillStyle=G5[C[k][3]];g.fillRect(0,0,70,30);txt(g,C[k][0],35,16,B(11),"#fff","center",64);[...new Set(C[k][4].join("/").split("/"))].slice(0,4).forEach((x,j)=>g.drawImage(IC[x],8+j%2*28,38+(j>>1)*30,26,26))}else{const a=k.split("/");a.forEach((x,j)=>g.drawImage(IC[x],a.length>1?4+j*32:10,a.length>1?28:18,a.length>1?30:50,a.length>1?30:50));txt(g,a.map(x=>T[x].n).join(" / "),35,84,Z(12),INK,"center",64)}o.t.needsUpdate=true}});
  go(pawn,MXQ[S.cur]+.55+(plate[S.cur]||2.3),0,MZ[S.cur]+.42);
  OR.forEach((_,i)=>{const o=labO[i],g=o.g,p=S.order[i];g.clearRect(0,0,110,60);txt(g,"£"+S.spent[p],55,32,B(34));o.t.needsUpdate=true});
- labP.slice(0,S.n).forEach((o,q)=>{const g=o.g;g.clearRect(0,0,560,60);txt(g,tx`Punts`,475,32,Z(22),INK,"right");hex(g,520,31,25,S.vp[q]+(S.over?0:pts(q)));o.t.needsUpdate=true});
+ labP.slice(0,S.n).forEach((o,q)=>{const g=o.g;g.clearRect(0,0,560,60);txt(g,tx`Punts`,475,32,Z(22),INK,"right");hex(g,520,31,25,S.vp[q]+(S.over?0:pts(q)));
+  // accions del torn: moneda daurada, per fer; amb una marca, feta. Si falta pagar, es diu aquí mateix
+  if(q==S.cur&&!S.over&&S.round<=RN()&&S.debt==null){if(S.due){const s=tx`Falta pagar £${S.due}`;g.font=Z(23);const W=g.measureText(s).width+34;rr(g,392-W,9,W,44,22,"#b3261e",INK,3);txt(g,s,392-W/2,32,Z(23),"#fff")}
+   else{const N=acts();for(let i=0;i<N;i++){const X=372-(N-1-i)*44,ok=i<S.act;g.beginPath();g.arc(X,31,17,0,7);g.fillStyle=ok?"rgba(44,36,28,.14)":"#ffd23c";g.fill();g.strokeStyle=ok?"rgba(44,36,28,.5)":INK;g.lineWidth=3;g.stroke();
+     if(ok){g.beginPath();g.moveTo(X-8,31);g.lineTo(X-2,38);g.lineTo(X+9,24);g.strokeStyle="#2f7d4f";g.lineWidth=5;g.lineCap="round";g.stroke()}else txt(g,i+1,X,33,B(19))}
+    txt(g,tx`Accions`,372-(N-1)*44-28,32,Z(22),INK,"right")}}
+  o.t.needsUpdate=true});
  if(turnL){turnL.material.color.set(TURN[S.debt??S.cur])}
  glow();$("msg").textContent=S.msg;$("undo").disabled=!hist.length&&!pend&&!sel3;$("end").textContent=S.over?tx`Partida acabada`:S.round>RN()?tx`Puntuar l'era`:tx`Acabar torn`;hand();drawNote();keep();wake();if(ret&&!drag&&!pend)look("all")}
 function glow(near){const k=drag?.k||S.sel,tk=T[k]?k:null,b=tk&&newAct();for(const id in hi){hi[id].visible=!!b&&!why(id,k);hi[id].material=near==id?hm[1]:hm[0]}
@@ -492,7 +498,7 @@ function glow(near){const k=drag?.k||S.sel,tk=T[k]?k:null,b=tk&&newAct();for(con
  const e=pend?.card&&E.find(e=>e.x==pend.x&&e.z==pend.z);gP.visible=!!(pend?.card&&pend.x);if(gP.visible){gP.position.set(pend.x,.016,pend.z);gP.rotation.y=e?e.a:0;gP.scale.set(...(pend.loan?[2.5,1.5,1]:e?[1.25,.95,1]:[1.6,1.6,1]))}
  {const v=pend?.card&&pend.sales?pend.sales.slice(0,-1):[];while(gQ.length<v.length){const m=new THREE.Mesh(gP.geometry,gP.material);m.rotation.copy(gP.rotation);m.scale.set(1.6,1.6,1);sc.add(m);gQ.push(m)}gQ.forEach((m,i)=>{m.visible=i<v.length;if(m.visible)m.position.set(SL[v[i].id].x,.016,SL[v[i].id].z)})}
  const kl=drag?.k=="link"||!drag&&S.sel=="link";eh.forEach((m,i)=>{m.visible=!!(kl&&canLink(i));m.material=near===i?hm[1]:hm[0]});gB.visible=!!drag?.loan;gB.position.set(PU[S.cur].x+.8,.013,PU[S.cur].z+.38);gB.material=near=="loan"?hm[1]:hm[0];
- gD.visible=gS.visible=!!S.due&&!k;if(S.due){const o=OR[S.order.indexOf(S.cur)];gS.position.set(o.mx-.18,.013,o.mz);gS.scale.y=(o.mh+.14)/3.6;gS.material=near=="pay"?hm[1]:hm[0];gD.visible=!drag&&!k;gD.position.set(PU[S.cur].x+.8,.013,PU[S.cur].z+.75)}dirty=true}
+ $("act").hidden=!!drag;gD.visible=gS.visible=!!S.due&&!k;if(S.due){const o=OR[S.order.indexOf(S.cur)];gS.position.set(o.mx-.18,.013,o.mz);gS.scale.y=(o.mh+.14)/3.6;gS.material=near=="pay"?hm[1]:hm[0];gD.visible=!drag&&!k;gD.position.set(PU[S.cur].x+.8,.013,PU[S.cur].z+.75)}dirty=true}
 let hm,lastLink=null;const topLink=[],eh=[];
 
 // ===== Seients: 1 i 2 a la dreta del mapa; 3 i 4 a l'esquerra, amb un banc propi =====
@@ -547,7 +553,7 @@ function loop(now){
  for(const m of anim){const w=m.userData.tw,t=Math.min(1,Math.max(0,(now-w.t)/w.d)),e=ease(t);m.position.lerpVectors(w.a,w.b,e);m.position.y+=Math.sin(Math.PI*t)*w.h;m.rotation.set(0,w.r[0]+(w.r[2]-w.r[0])*e,w.r[1]+(w.r[3]-w.r[1])*e);if(t==1){anim.delete(m);if(m.userData.hide){m.userData.hide=0;m.visible=false}}dirty=true}
  if(drag?.pay){for(const{m,o}of drag.ms){const p=m.position;p.x+=(drag.to.x+o.x-p.x)*.38;p.y+=(drag.to.y+o.y-p.y)*.38;p.z+=(drag.to.z+o.z-p.z)*.38}mv=true;dirty=true}
  else if(drag&&drag.m){const p=drag.m.position,o=drag.to,k=.38;p.x+=(o.x-p.x)*k;p.y+=(o.y-p.y)*k;p.z+=(o.z-p.z)*k;const dx=o.x-p.x,dz=o.z-p.z;drag.m.rotation.set(Math.max(-.35,Math.min(.35,dz*.35)),drag.ry||0,Math.max(-.35,Math.min(.35,-dx*.35))+(drag.rz||0));mv=true;dirty=true}
- const beat=gP?.visible&&!calm;if(beat)gP.material.opacity=.68+.32*Math.sin(now/230);
+ const owe=!!S?.due&&!drag&&!pend,beat=(gP?.visible||owe)&&!calm;if(beat)gP.material.opacity=.68+.32*Math.sin(now/230);if(hm)hm[0].opacity=owe&&!calm?.7+.3*Math.sin(now/230):1;
  if(dirty){dirty=false;R.shadowMap.needsUpdate=true;R.render(sc,cam)}else if(beat)R.render(sc,cam);
  if(mv||vt||anim.size||drag||beat)requestAnimationFrame(loop);else on=false}
 
@@ -630,7 +636,7 @@ $("cartell").onclick=e=>{if(e.target.closest("#ok")){S.note=null;sync()}};
 // ===== Mà de cartes =====
 const icon=k=>`<svg viewBox="0 0 24 24"><use href="#ic-${k}"/></svg>`;
 function hand(){const h=S.hand[S.cur],w=$("hand"),open=true;$("cards").textContent=shown?tx`Tapa les cartes`:tx`Mostra les cartes`;w.hidden=false;
- $("act").innerHTML=(pend?.btns||[]).map((b,i)=>`<button data-b="${i}">${b[0]}</button>`).join("");
+ $("act").innerHTML=S.due&&!pend?`<button id="paga"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="17" rx="9" ry="4.500" fill="#c98f22" stroke="#2c241c" stroke-width="1.500"/><ellipse cx="12" cy="12.500" rx="9" ry="4.500" fill="#e6b647" stroke="#2c241c" stroke-width="1.500"/><ellipse cx="12" cy="8" rx="9" ry="4.500" fill="#f2c84f" stroke="#2c241c" stroke-width="1.500"/></svg>${tx`Paga £${S.due}`}</button>`:(pend?.btns||[]).map((b,i)=>`<button data-b="${i}">${b[0]}</button>`).join("");$("end").classList.toggle("ready",!S.over&&!S.due&&!pend&&S.debt==null&&(S.act>=acts()||S.round>RN()));
  if(!open){w.innerHTML="";return}
  if(!shown){w.innerHTML=`<div class="cs" aria-hidden="true">${h.map(()=>`<i class="cd bk"><svg viewBox="0 0 24 24"><use href="#ic-ferro"/></svg></i>`).join("")}</div><div class="si" style="visibility:hidden"></div><button id="see">${tx`${esc(nom(S.cur))}: destapa les teves cartes`}</button>`;return}
  const left=S.round>RN()||S.over?0:acts()-S.act;
@@ -639,7 +645,7 @@ function hand(){const h=S.hand[S.cur],w=$("hand"),open=true;$("cards").textConte
   const ics=W?(c=="WL"?"":KS.map(icon).join("")):L1?[...new Set(C[k][4].join("/").split("/"))].map(icon).join(""):k.split("/").map(icon).join("");
   return `<button class="cd${on?" on":""}${no?" no":""}${!W&&!L1&&!k.includes("/")?" big":""}" data-i="${i}" style="--g:${col}"><b style="--l:${Math.max(7,...nm.split(/[ -]/).map(x=>x.length))}">${nm}</b><span>${ics||tx`Comodí`}</span></button>`}).join("")||"<p>"+tx`No et queden cartes.`+"</p>"}</div><div class="si"><span>${left?tx`Accions: ${left}`:tx`Cap acció pendent`} <br>${tx`Ronda ${Math.min(RN(),S.round)} de ${RN()}`}</span><button id="pas" ${left?"":"disabled"}>${tx`Passar`}</button><button id="sco" ${left?"":"disabled"}>${tx`Explorar`}</button></div>`}
 $("hand").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id=="see"){shown=true;return say(pend?.card?tx`Tria la carta que gastes.`:S.msg)}if(b.id=="pas")return pass();if(b.id=="sco")return scout();if(b.dataset.i)play(+b.dataset.i)};
-$("act").onclick=e=>{const b=e.target.closest("button");if(!b)return;const f=pend.btns[+b.dataset.b][1];pend=null;f()};
+$("act").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id=="paga")return pay2();const f=pend.btns[+b.dataset.b][1];pend=null;f()};
 $("cards").onclick=()=>{shown=!shown;selc=null;sel3=null;sync()};
 // ===== Botons =====
 // Idioma: els textos de la pàgina es canvien a l'instant; els impresos al tauler, en tornar a obrir la taula

@@ -209,6 +209,9 @@ Qualsevol ciutat|Cualquier ciudad|Any town
 Qualsevol indústria|Cualquier industria|Any industry
 Comodí|Comodín|Wild
 No et queden cartes.|No te quedan cartas.|You have no cards left.
+Accions|Acciones|Actions
+Falta pagar £{}|Falta pagar £{}|£{} to pay
+Paga £{}|Paga £{}|Pay £{}
 Accions: {}|Acciones: {}|Actions: {}
 Cap acció pendent|Ninguna acción pendiente|No actions left
 Ronda {} de {}|Ronda {} de {}|Round {} of {}
