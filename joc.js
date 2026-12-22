@@ -4,8 +4,8 @@ const $=i=>document.getElementById(i);
 const G5={blue:"#2f56a0",teal:"#1d7d74",maroon:"#96303a",gold:"#9a6a10",purple:"#63408f"};
 const C={
  leek:["Leek",800,190,"blue",["cotto/manuf","cotto/carbo"]],belper:["Belper",1080,245,"teal",["cotto/manuf","carbo","ceramica"]],
- stoke:["Stoke-on-Trent",520,330,"blue",["cotto/manuf","ceramica/ferro","manuf"]],uttox:["Uttoxeter",830,460,"blue",["manuf/cervesa","cotto/cervesa"]],
- derby:["Derby",1080,530,"teal",["cotto/cervesa","cotto/manuf","ferro"]],stone:["Stone",520,570,"blue",["cotto/cervesa","manuf/carbo"]],
+ stoke:["Stoke-on-Trent",520,330,"blue",["cotto/manuf","ceramica/ferro","manuf"]],uttox:["Uttoxeter",814,460,"blue",["manuf/cervesa","cotto/cervesa"]],
+ derby:["Derby",1060,530,"teal",["cotto/cervesa","cotto/manuf","ferro"]],stone:["Stone",520,570,"blue",["cotto/cervesa","manuf/carbo"]],
  burton:["Burton-upon-Trent",985,765,"maroon",["manuf/carbo","cervesa"]],stafford:["Stafford",520,770,"maroon",["manuf/cervesa","ceramica"]],
  cannock:["Cannock",640,950,"maroon",["manuf/carbo","carbo"]],tamworth:["Tamworth",985,955,"maroon",["cotto/carbo","cotto/carbo"]],
  nuneaton:["Nuneaton",1226,1121,"purple",["manuf/cervesa","cotto/carbo"]],coalbrook:["Coalbrookdale",195,1140,"gold",["ferro/cervesa","ferro","carbo"]],
@@ -15,7 +15,7 @@ const C={
  redditch:["Redditch",840,1590,"purple",["manuf/carbo","ferro"]],worcester:["Worcester",480,1710,"gold",["cotto","cotto"]]};
 const P={warrington:["Warrington",130,230,2,"Rebs 5 £","No s'usa amb 2 jugadors"],nottingham:["Nottingham",1300,390,2,"3 PV","No s'usa amb 2 jugadors"],
  shrewsbury:["Shrewsbury",115,850,1,"4 PV"],oxford:["Oxford",1270,1640,2,"Ingressos +2"],gloucester:["Gloucester",725,1870,2,"Desenvolupa gratis"]};
-P.nottingham[2]=390;P.nottingham[1]=1300;P.warrington[2]=246;P.gloucester[2]=1862;
+P.nottingham[2]=390;P.nottingham[1]=1282;P.warrington[2]=246;P.gloucester[2]=1862;
 const F={farm1:[380,930],farm2:[250,1650]};
 const L="warrington stoke b,stoke leek b,leek belper r,belper derby b,derby nottingham b,stoke stone b,stone uttox r,uttox derby r,stone stafford b,stone burton b,derby burton b,stafford cannock b,burton cannock r,burton tamworth b,farm1 cannock b,cannock wolver b,cannock walsall b,wolver walsall b,wolver coalbrook b,shrewsbury coalbrook b,coalbrook kidder b,wolver dudley b,walsall birmingham b,walsall tamworth r,tamworth birmingham b,tamworth nuneaton b,nuneaton coventry r,coventry birmingham b,birmingham dudley b,dudley kidder b,birmingham redditch r,birmingham oxford b,redditch oxford b,redditch gloucester b,gloucester worcester b,worcester kidder b - farm2,birmingham worcester b,birmingham nuneaton r,burton walsall c .36".split(",").map(s=>s.split(" "));
 // cada connexió: extrem, extrem, tipus (b canal i via, r només via, c només canal), curvatura i, si en té, tercer extrem
@@ -47,7 +47,7 @@ function art(cOn,rOn){sd=11;
    :`<ellipse cx="${x+4}" cy="${y+13}" rx="13" ry="5" fill="#5d7a38" opacity=".5"/><path d="M${x-2} ${y}h4v13h-4z" fill="#6b4425"/><circle cx="${x}" cy="${y-5}" r="12" fill="#4f8040"/><circle cx="${x-4}" cy="${y-9}" r="6" fill="#79a552"/>`}
  s+=`<path d="M150 52H730L710 90 730 128H150L170 90Z" fill="#96303a" stroke="#2c241c" stroke-width="4"/>`;
  // plecs del tauler i marc
- s+=`<g fill="none"><path d="M0 1000H1400M700 0V2000" stroke="#4a3a1a" stroke-width="3" opacity=".45"/><path d="M0 1004H1400M704 0V2000" stroke="#fff" stroke-width="3" opacity=".6"/><rect x="9" y="9" width="1382" height="1982" rx="8" stroke="#2c241c" stroke-width="18"/></g>`;
+ s+=`<g fill="none"><path d="M0 1000H1400M700 0V2000" stroke="#4a3a1a" stroke-width="3" opacity=".45"/><path d="M0 1004H1400M704 0V2000" stroke="#fff" stroke-width="3" opacity=".6"/><rect x="9" y="9" width="1382" height="1982" rx="8" stroke="#2c241c" stroke-width="18"/><rect x="23" y="23" width="1354" height="1954" rx="6" stroke="#2c241c" stroke-width="20"/><rect x="23" y="23" width="1354" height="1954" rx="6" stroke="#f1e6c8" stroke-width="14"/></g>`;
  return s}
 // ===== Fitxes: c cost, r recursos, vp punts, inc ingressos, lk enllaços, b cervesa per vendre, p cubs, n còpies =====
 const t=(c,r,vp,inc,lk,n,o)=>({c,r,vp,inc,lk,n,...o}),cn={canal:1},rl={rail:1};
@@ -94,7 +94,7 @@ const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 // tria pendent: quan el reglament deixa escollir d'on surt un recurs, el jugador l'arrossega o el toca
 // opts: "T"+casella o "P"+mercat; go rep la llista de tries fetes
 let pend=null,picks=[];
-const ask=(opts,x,z,m,text,fn)=>{pend={opts,x,z,m,go:fn,picks:[...picks]};picks=[];say(text);return 0};
+const ask=(opts,x,z,m,text,fn,sales)=>{pend={opts,x,z,m,go:fn,picks:[...picks],sales};picks=[];say(text);return 0};
 const choose=src=>{const q=pend;pend=null;picks=[...q.picks,src];q.go(picks);picks=[]};
 // carta que es gasta: la triada abans o, si no n'hi ha cap de bona, es demana
 let shown=false,selc=null,sel3=null,useC=null;
@@ -229,17 +229,24 @@ const markets=id=>{const d=dist(city(id));return Object.keys(S.port).filter(m=>d
 // src: "P"+mercat o "T"+cervesera. Torna la llista de barrils, o un text que diu per què no es pot
 function beerFor(id,src){const u=S.on[id];if(!u)return "Deixa el barril a sobre d'una fitxa per vendre-la.";const l=T[u.k].lv[u.i],d=dist(city(id)),M=markets(id),a=src.slice(1);
  if(T[u.k].res||u.flip)return "Aquesta fitxa no es ven.";if(u.p!=S.cur)return "Només pots vendre fitxes teves.";if(!M.length)return NOMK(u);if(!l.b)return "Aquesta fitxa es ven sense cervesa: només cal tocar-la.";
- if(src[0]=="P"&&!S.mb[a])return "Aquest comerciant ja no té cervesa.";
+ if(src[0]=="P"&&(!S.mb[a]||held(src)))return "Aquest comerciant ja no té cervesa.";
  if(src[0]=="P"&&!M.includes(a))return `${P[city(a)][0]} no hi està connectat o no la compra.`;
- const bre=Object.entries(S.on).filter(([x,b])=>b.k=="cervesa"&&b.cu>0&&(b.p==S.cur||d[city(x)]!=null)).sort((x,y)=>(x[1].p!=S.cur)-(y[1].p!=S.cur));
+ if(pend?.sales?.some(v=>v.id==id))return "Aquesta fitxa ja està a punt per vendre's.";
+ const bre=Object.entries(S.on).filter(([x,b])=>b.k=="cervesa"&&b.cu>held("T"+x)&&(b.p==S.cur||d[city(x)]!=null)).sort((x,y)=>(x[1].p!=S.cur)-(y[1].p!=S.cur));
  if(src[0]=="T"&&!bre.some(([x])=>x==a))return "Aquesta cervesera és d'un altre jugador i no hi està connectada.";
- const pool=bre.flatMap(([x,b])=>Array(b.cu).fill("T"+x));if(src[0]=="T")pool.splice(pool.indexOf(src),1);if(src[0]=="T")pool.push(...M.filter(m=>S.mb[m]).map(m=>"P"+m));
+ const pool=bre.flatMap(([x,b])=>Array(b.cu-held("T"+x)).fill("T"+x));if(src[0]=="T")pool.splice(pool.indexOf(src),1);if(src[0]=="T")pool.push(...M.filter(m=>S.mb[m]&&!held("P"+m)).map(m=>"P"+m));
  const all=[src,...pool.slice(0,l.b-1)];if(all.length<l.b)return `Calen ${l.b} barrils i no n'hi ha prou.`;all.opts=l.b>1?[...new Set(pool)]:[];return all}
-function sell(id,list){const same=S.last=="sell";let h=-1;if(!same){if(!may())return 0;h=card(()=>1,SL[id].x,SL[id].z,undefined,()=>sell(id,list),{bars:list});if(h<0)return 0}
- mark();if(!same)spend(h,"sell");S.sel=null;const u=S.on[id];let m="";
- for(const b of list){const a=b.slice(1);if(b[0]=="T"){const w=S.on[a];w.cu--;if(!w.cu)flip(w)}
-  else{S.mb[a]=0;const c=city(a);if(c=="shrewsbury"){S.vp[S.cur]+=4;m+=" Shrewsbury et dona 4 punts."}else if(c=="oxford"){S.inc[S.cur]=Math.min(99,S.inc[S.cur]+2);m+=" Oxford et fa avançar 2 caselles d'ingressos."}else if(c=="warrington"){S.pl[S.cur].money+=5;m+=" Warrington et dona £5."}else if(c=="nottingham"){S.vp[S.cur]+=3;m+=" Nottingham et dona 3 punts."}else if(c=="gloucester"){S.free++;m+=" Gloucester et deixa desenvolupar una fitxa gratis: arrossega-la al requadre."}}}
- flip(u);say(`Fitxa de ${T[u.k].n.toLowerCase()} venuda. Ingressos: ${sg(lvl(S.inc[S.cur]))} per ronda.${m}${same?"":" Pots vendre més fitxes amb la mateixa carta."}`);return 1}
+// barrils que ja estan posats en vendes que esperen la carta
+const held=b=>pend?.sales?pend.sales.reduce((n,v)=>n+v.list.filter(x=>x==b).length,0):0;
+const sell=(id,list,before=[])=>sellAll([...before,{id,list}]);
+function sellAll(sales){const same=S.last=="sell",l=SL[sales.at(-1).id];let h=-1;
+ if(!same){if(!may())return 0;h=card(()=>1,l.x,l.z,undefined,()=>sellAll(sales),{sales});if(h<0){say(`${sales.length>1?`Tens ${sales.length} vendes a punt. `:""}${shown?"Tria":"Destapa les teves cartes i tria"} la carta que gastes, o posa un barril a una altra fitxa per vendre-la també.`);return 0}}
+ mark();if(!same)spend(h,"sell");S.sel=null;let m="";const names=[];
+ for(const{id,list}of sales){const u=S.on[id];names.push(T[u.k].n.toLowerCase());
+  for(const b of list){const a=b.slice(1);if(b[0]=="T"){const w=S.on[a];w.cu--;if(!w.cu)flip(w)}
+   else{S.mb[a]=0;const c=city(a);if(c=="shrewsbury"){S.vp[S.cur]+=4;m+=" Shrewsbury et dona 4 punts."}else if(c=="oxford"){S.inc[S.cur]=Math.min(99,S.inc[S.cur]+2);m+=" Oxford et fa avançar 2 caselles d'ingressos."}else if(c=="warrington"){S.pl[S.cur].money+=5;m+=" Warrington et dona £5."}else if(c=="nottingham"){S.vp[S.cur]+=3;m+=" Nottingham et dona 3 punts."}else if(c=="gloucester"){S.free++;m+=" Gloucester et deixa desenvolupar una fitxa gratis: arrossega-la al requadre."}}}
+  flip(u)}
+ say(`${names.length>1?`${names.length} fitxes venudes: ${names.join(", ")}`:`Fitxa de ${names[0]} venuda`}. Ingressos: ${sg(lvl(S.inc[S.cur]))} per ronda.${m}${same?"":" Pots vendre més fitxes amb la mateixa carta."}`);return 1}
 
 // ===== Dibuix de les superfícies impreses =====
 const INK="#2c241c",TS=.86,TH=.11; // costat i gruix de les fitxes (1 unitat = 100 punts del mapa)
@@ -417,7 +424,7 @@ const merM={};
 function merMat(i){if(merM[i])return merM[i];const v=SELL[i],[c,g]=canvas(100,100,2);g.fillStyle="#f1e5c3";g.fillRect(0,0,100,100);g.beginPath();g.arc(50,50,45,0,7);g.strokeStyle="#6d5530";g.lineWidth=7;g.stroke();
  if(v=="tot"){g.drawImage(IC.cotto,28,7,44,44);g.drawImage(IC.manuf,9,43,43,43);g.drawImage(IC.ceramica,49,43,42,42)}else if(v=="cap"||!v)txt(g,"Res",50,52,B(26));else g.drawImage(IC[v],15,14,70,70);
  const s=rim(1),t=cartro(tex(c),.6,.6);return merM[i]=[s,t,t]}
-let turnL=null;const TURN=["#8a5bdc","#ff7a14","#2fae63","#2f86dd"],hi={},labP=[],labO=[],heroes=[];let pawn,gD,gS,gB,gP,gV;
+let turnL=null;const gQ=[];const TURN=["#7a52bd","#e0721a","#35915b","#3276bb"],hi={},labP=[],labO=[],heroes=[];let pawn,gD,gS,gB,gP,gV;
 function sync(){ // porta cada peça al lloc que diu la partida
  const used=new Set();
  if(S.n!=seated)seats(S.n);
@@ -448,7 +455,7 @@ function sync(){ // porta cada peça al lloc que diu la partida
  if(drag?.pay)return;
  // peces que esperen al destí mentre es tria la carta
  const wait={};if(pend?.loan)[0,1].forEach(j=>wait[`15b${S.cur>>1}${j}`]=[pend.x-.38+j*.76,.04,pend.z]);
- if(pend?.bars){const c={};pend.bars.forEach((b,i)=>{const a=b.slice(1);c[b]=(c[b]||0)+1;wait["B"+(b[0]=="P"?b:a+(S.on[a].cu-c[b]))]=[pend.x+(i-(pend.bars.length-1)/2)*.36,TH+.138,pend.z+.2]})}
+ if(pend?.sales){const c={};for(const{id,list}of pend.sales)list.forEach((b,i)=>{const a=b.slice(1);c[b]=(c[b]||0)+1;wait["B"+(b[0]=="P"?b:a+(S.on[a].cu-c[b]))]=[SL[id].x+(i-(list.length-1)/2)*.36,TH+.138,SL[id].z+.2]})}
  for(const x in want){const have=[...pieces].filter(([k])=>k.startsWith("x"+x+"|")),names=new Set(want[x].map(w=>"x"+x+"|"+w[0])),spare=have.filter(([k])=>!names.has(k));
   for(const[n,px,py,pz,s]of want[x]){const key="x"+x+"|"+n;let m=pieces.get(key);
    if(!m){const o=spare.shift();if(o){m=o[1];pieces.delete(o[0])}
@@ -464,7 +471,7 @@ function sync(){ // porta cada peça al lloc que diu la partida
  go(pawn,MXQ[S.cur]+.55+(plate[S.cur]||2.3),0,MZ[S.cur]+.42);
  OR.forEach((_,i)=>{const o=labO[i],g=o.g,p=S.order[i];g.clearRect(0,0,110,60);txt(g,"£"+S.spent[p],55,32,B(34));o.t.needsUpdate=true});
  labP.slice(0,S.n).forEach((o,q)=>{const g=o.g;g.clearRect(0,0,560,60);txt(g,"Punts",475,32,Z(22),INK,"right");hex(g,520,31,25,S.vp[q]+(S.over?0:pts(q)));o.t.needsUpdate=true});
- if(turnL){const c=TURN[S.debt??S.cur];turnL.material.color.set(c);turnL.material.emissive.set(c).multiplyScalar(.28)}
+ if(turnL){turnL.material.color.set(TURN[S.debt??S.cur])}
  glow();$("msg").textContent=S.msg;$("undo").disabled=!hist.length&&!pend&&!sel3;$("end").textContent=S.over?"Partida acabada":S.round>RN()?"Puntuar l'era":"Acabar torn";hand();keep();wake();if(ret&&!drag&&!pend)look("all")}
 function glow(near){const k=drag?.k||S.sel,tk=T[k]?k:null,b=tk&&newAct();for(const id in hi){hi[id].visible=!!b&&!why(id,k);hi[id].material=near==id?hm[1]:hm[0]}
  if(S.debt!=null)for(const id of sellable(S.debt))hi[id].visible=true;
@@ -473,6 +480,7 @@ function glow(near){const k=drag?.k||S.sel,tk=T[k]?k:null,b=tk&&newAct();for(con
  if(pend&&!drag)for(const q of pend.opts)if(q[0]=="T")hi[q.slice(1)].visible=true;
  if(drag?.k=="src"&&hi[drag.home])hi[drag.home].visible=true;
  const e=pend?.card&&E.find(e=>e.x==pend.x&&e.z==pend.z);gP.visible=!!(pend?.card&&pend.x);if(gP.visible){gP.position.set(pend.x,.016,pend.z);gP.rotation.y=e?e.a:0;gP.scale.set(...(pend.loan?[2.5,1.5,1]:e?[1.25,.95,1]:[1.6,1.6,1]))}
+ {const v=pend?.card&&pend.sales?pend.sales.slice(0,-1):[];while(gQ.length<v.length){const m=new THREE.Mesh(gP.geometry,gP.material);m.rotation.copy(gP.rotation);m.scale.set(1.6,1.6,1);sc.add(m);gQ.push(m)}gQ.forEach((m,i)=>{m.visible=i<v.length;if(m.visible)m.position.set(SL[v[i].id].x,.016,SL[v[i].id].z)})}
  const kl=drag?.k=="link"||!drag&&S.sel=="link";eh.forEach((m,i)=>{m.visible=!!(kl&&canLink(i));m.material=near===i?hm[1]:hm[0]});gB.visible=!!drag?.loan;gB.position.set(PU[S.cur].x+.8,.013,PU[S.cur].z+.38);gB.material=near=="loan"?hm[1]:hm[0];
  gD.visible=gS.visible=!!S.due&&!k;if(S.due){const o=OR[S.order.indexOf(S.cur)];gS.position.set(o.mx-.18,.013,o.mz);gS.scale.y=(o.mh+.14)/3.6;gS.material=near=="pay"?hm[1]:hm[0];gD.visible=!drag&&!k;gD.position.set(PU[S.cur].x+.8,.013,PU[S.cur].z+.75)}dirty=true}
 let hm,lastLink=null;const topLink=[],eh=[];
@@ -541,19 +549,19 @@ const mid=()=>{const a=[...ps.values()],n=a.length;return[a.reduce((s,p)=>s+p.x,
 const within=(p,o,r)=>Math.abs(p.x-o.x)<r&&Math.abs(p.z-o.z)<r;
 function pick(p){if(pend)for(const q of pend.opts){const a=q.slice(1);if(q[0]=="T"?within(p,SL[a],.45):Math.abs(p.x-BT[a].x)<.36&&Math.abs(p.z-BT[a].z)<.3)return"src:"+q}
  if(onLinks(p,S.cur)&&S.lk[S.cur])return"link";if(Math.abs(p.x-BK().x)<1&&Math.abs(p.z-BK().z)<.65)return"loan";
- for(const m in S.mb)if(S.mb[m]&&Math.abs(p.x-BT[m].x)<.36&&Math.abs(p.z-BT[m].z)<.3)return"beer:P"+m;
- for(const id in S.on)if(S.on[id].k=="cervesa"&&S.on[id].cu>0&&within(p,SL[id],.45))return"beer:T"+id;
+ for(const m in S.mb)if(S.mb[m]&&!held("P"+m)&&Math.abs(p.x-BT[m].x)<.36&&Math.abs(p.z-BT[m].z)<.3)return"beer:P"+m;
+ for(const id in S.on)if(S.on[id].k=="cervesa"&&S.on[id].cu>held("T"+id)&&within(p,SL[id],.45))return"beer:T"+id;
 for(const k of KS){const i=low(S.pl[S.cur],k);if(i>=0&&within(p,ST[S.cur][k][i],.52))return k}}
 const slotNear=(p,r)=>{let b=null,bd=r;for(const id in SL){const d=Math.hypot(p.x-SL[id].x,p.z-SL[id].z);if(d<bd){bd=d;b=id}}return b};
 const duePile=p=>S.due&&Math.abs(p.x-PU[S.cur].x-.8)<1.25&&Math.abs(p.z-PU[S.cur].z-.75)<.5;
-function grab(k){if(k.startsWith("src:")){const src=k.slice(4),a=src.slice(1),used=pend.picks.filter(q=>q==src).length,u=S.on[a],m=pieces.get(src[0]=="P"?"xB|"+src:`x${T[u.k].res}|${a}${u.cu-1-used}`);if(!m){stop=1;return}
+function grab(k){if(k.startsWith("src:")){const src=k.slice(4),a=src.slice(1),used=pend.picks.filter(q=>q==src).length+held(src),u=S.on[a],m=pieces.get(src[0]=="P"?"xB|"+src:`x${T[u.k].res}|${a}${u.cu-1-used}`);if(!m){stop=1;return}
   anim.delete(m);m.userData.free=1;drag={k:"src",src,m,to:m.position.clone(),home:Object.keys(SL).find(i=>SL[i].x==pend.x&&SL[i].z==pend.z)};glow();wake();return}
- if(pend){pend=null;sync()}
+ if(pend&&k.startsWith("beer:")&&pend.sales?.length){if(pend.opts.length)sellAll(pend.sales)}else if(pend){pend=null;sync()}
  if(k=="pay"){const b=new THREE.Vector3(PU[S.cur].x+.8,0,PU[S.cur].z+.75),ms=[...pieces].filter(([n])=>/^x\d+\|d/.test(n)).map(([,m])=>{anim.delete(m);m.userData.free=1;return{m,o:m.position.clone().sub(b)}});
   drag={pay:1,ms,to:b.clone()};$("msg").textContent=`£${S.due}: deixa-les al costat del teu personatge.`;glow();if(view!="all")look("all");wake();return}
  if(owes()||!goes(k.split(":")[0]))return;
  if(k=="loan"){const b=new THREE.Vector3(BK().x,0,BK().z),ms=[...pieces].filter(([n])=>n.startsWith("x15|b"+(S.cur>>1))).map(([,m])=>{anim.delete(m);m.userData.free=1;return{m,o:m.position.clone().sub(b)}});drag={pay:1,loan:1,k:"loan",ms,to:b.clone()};$("msg").textContent=`Préstec de £30: ingressos de ${sg(lvl(S.inc[S.cur]))} a ${sg(lvl(S.inc[S.cur])-3)}. Deixa'l al teu tauler.`;glow();if(view!="all")look("all");wake();return}
- if(k.startsWith("beer:")){const src=k.slice(5),a=src.slice(1),m=pieces.get("xB|"+(src[0]=="P"?src:a+(S.on[a].cu-1)));if(!m){stop=1;return}anim.delete(m);S.sel=null;m.userData.free=1;drag={k:"beer",src,m,to:m.position.clone()};
+ if(k.startsWith("beer:")){const src=k.slice(5),a=src.slice(1),m=pieces.get("xB|"+(src[0]=="P"?src:a+(S.on[a].cu-1-held(src))));if(!m){stop=1;return}anim.delete(m);S.sel=null;m.userData.free=1;drag={k:"beer",src,m,to:m.position.clone()};
   $("msg").textContent=[...Object.keys(S.on)].some(id=>Array.isArray(beerFor(id,src)))?"Deixa el barril a sobre d'una fitxa marcada en groc per vendre-la.":"Ara mateix no pots vendre cap fitxa amb aquest barril.";glow();wake();return}
  if(k=="link"){const m=topLink[S.cur];anim.delete(m);S.sel=null;m.userData.free=1;drag={k,m,rz:S.era==2?Math.PI:0,to:m.position.clone()};$("msg").textContent=S.era==1?"Canal: £3. Deixa'l en un tram groc.":"Via: £5 i un carbó. Deixa-la en un tram groc.";glow();if(view!="all")look("all");wake();return}
  const p=S.pl[S.cur],i=low(p,k),m=pieces.get(`t${S.cur}${k}${i}.${p.st[k][i]-1}`);anim.delete(m);S.sel=null;m.userData.free=1;drag={k,m,to:m.position.clone()};
@@ -572,7 +580,7 @@ function moveDrag(x,y,touch,cam1){const set=drag.near!=null&&drag.near!==false||
  {const n=drag.near||(drag.dev?"dev":null);if(drag.last!=n){drag.last=n;glow(n)}}wake()}
 function drop(cancel){const z=view=="pag"||view=="joc"&&(drag.k=="link"||drag.k in T);if(z)ret=1;if(drag.loan){const ok=drag.ok&&!cancel;drag=null;if(!ok||!loan())sync();return}
  if(drag.k=="src"){const{near:n,src,m}=drag;drag=null;m.rotation.x=0;if(n&&!cancel)choose(src);else sync();return}
- if(drag.k=="beer"){const{near:n,src,t,m}=drag;drag=null;m.rotation.x=0;if(cancel)return sync();if(n){const l=beerFor(n,src);if(l.opts.length>1){picks=[src];return ask(l.opts,SL[n].x,SL[n].z,m,"Falta un altre barril: arrossega'l d'on vulguis.",q=>sell(n,q))}sell(n,l);return}const id=t&&slotNear(t,.6);say(id&&S.on[id]&&"T"+id!=src?beerFor(id,src):"El barril torna al seu lloc.");return}
+ if(drag.k=="beer"){const{near:n,src,t,m}=drag;drag=null;m.rotation.x=0;if(cancel)return sync();if(n){const l=beerFor(n,src),old=pend?.sales||[];if(l.opts.length>1){picks=[src];return ask(l.opts,SL[n].x,SL[n].z,m,"Falta un altre barril: arrossega'l d'on vulguis.",q=>sell(n,q,old),old)}sell(n,l,old);return}const id=t&&slotNear(t,.6);say(id&&S.on[id]&&"T"+id!=src?beerFor(id,src):"El barril torna al seu lloc.");return}
  if(drag.k=="link"){const{near:n,m,t:drag0}=drag;drag=null;m.rotation.x=0;if(n!=null&&!cancel){lastLink=m;if(!link(n)){lastLink=null;sync()}}else{const t=drag0;let b=null,d=.8;if(t&&!cancel)E.forEach((e,i)=>{const h=Math.hypot(t.x-e.x,t.z-e.z);if(h<d){d=h;b=i}});if(b!=null)link(b);else say("L'enllaç torna a la pila.")}return}
  if(drag.pay){const ok=drag.ok&&!cancel;drag=null;if(ok)pay2();else say(`Encara has de pagar £${S.due}.`);return}
  const{k,near,dev,t,m}=drag;drag=null;m.rotation.x=0;
@@ -593,7 +601,7 @@ function up(e){if(!ps.delete(e.pointerId))return;if(drag){if(drag.id==e.pointerI
 cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
 cv.addEventListener("wheel",e=>{e.preventDefault();const n=ndc(e.clientX,e.clientY),a=ground(...n);free();V.d=Math.min(70,Math.max(5,V.d*Math.exp(e.deltaY*.0015)));place();const b=ground(...n);if(a&&b){V.x+=a.x-b.x;V.z+=a.z-b.z;place()}wake()},{passive:false});
 function tap(g,k){if(S.debt!=null){const id=slotNear(g,.5);return id&&S.on[id]?payDebt(id):void owes()}
- if(pend){if(k?.startsWith("src:"))return choose(k.slice(4));pend=null;return say("Has cancel·lat l'acció.")}
+ if(pend){if(k?.startsWith("src:"))return choose(k.slice(4));if(pend.sales?.length&&!pend.opts.length){const id=slotNear(g,.5),u=S.on[id];if(u&&u.p==S.cur&&!T[u.k].res&&!u.flip&&!T[u.k].lv[u.i].b&&!pend.sales.some(v=>v.id==id)&&markets(id).length)return void sell(id,[],pend.sales)}pend=null;return say("Has cancel·lat l'acció.")}
  if(k&&k.startsWith("beer"))k=null;
  if(k=="pay")return pay2(); if(k&&(owes()||!goes(k)))return;if(k=="loan")return say("Per demanar un préstec, arrossega les £30 fins al teu tauler.");
  if(k=="link"){S.sel=S.sel=="link"?null:"link";return say(S.sel?"Tens un enllaç a la mà. Arrossega'l o toca un tram groc.":"L'enllaç torna a la pila.")}
@@ -662,8 +670,9 @@ async function start(d){
  await Promise.all(KS.map(async k=>{IC[k]=await img(`<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 24 24">${$("ic-"+k).innerHTML}</svg>`)}));
  layLinks();await paintMap();
  const table=mesh(new THREE.PlaneGeometry(110,110),mat({map:wood()},.75),0);table.rotation.x=-Math.PI/2;table.position.set(12,-.2,10);sc.add(table);
- { // vora del mapa amb el color del jugador que té el torn
-  const o=rounded(13.66,19.66,.12),q=rounded(13.36,19.36,.06);o.holes.push(q);turnL=new THREE.Mesh(new THREE.ShapeGeometry(o,4),new THREE.MeshStandardMaterial({roughness:.6,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));turnL.rotation.x=-Math.PI/2;turnL.position.set(7,.004,10);turnL.receiveShadow=true;sc.add(turnL)}
+ { // vora del mapa amb la tinta del jugador que té el torn: mateixa trama de lli que el tauler, i contínua amb la seva
+  const o=rounded(13.68,19.68,.1),q=rounded(13.4,19.4,.05);o.holes.push(q);const L2=linen(1,1);L2.bumpMap.repeat.set(1/1.3,1/1.3);L2.bumpMap.offset.set(7/1.3,12.4/1.3);
+  turnL=new THREE.Mesh(new THREE.ShapeGeometry(o,4),mat({...L2,transparent:true,opacity:.9,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1},.62));turnL.rotation.x=-Math.PI/2;turnL.position.set(7,.001,10);turnL.receiveShadow=true;sc.add(turnL)}
  writeTable();mp={t:tex(mc)};const mb=mesh(slab(17,22.4,.2,.1),[edge,cartro(mp.t,17,22.4),rim(.2)]);mb.position.set(8.5,-.1,11.2);sc.add(mb);
  board(MW,170,17.6,10.28,drawBank,1.6);
  // barril: dogues de roure amb la veta al llarg, cèrcols de ferro i tapes; b és el relleu
