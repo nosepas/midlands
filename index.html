@@ -12,6 +12,7 @@
 <meta name="theme-color" content="#5b381d">
 <style>
 @font-face{font-family:Bevan;src:url(bevan.woff2) format("woff2")}
+@font-face{font-family:Retol;src:url(rotulador.woff2) format("woff2")}
 @font-face{font-family:Zilla;font-weight:500;src:url(zilla500.woff2) format("woff2")}
 @font-face{font-family:Zilla;font-weight:700;src:url(zilla700.woff2) format("woff2")}
 :root{color-scheme:light;--ink:#2c241c;--card:#fbf6e8;--edge:#b89b6c;--accent:#b3261e}
@@ -32,6 +33,12 @@ button.on{background:#ffd23c}
 #setup{position:fixed;inset:0;z-index:20;background:rgba(40,20,6,.72);display:flex;overflow:auto;padding:16px}#setup[hidden],#setup label[hidden]{display:none}
 #form{margin:auto;width:min(460px,100%);background:var(--card);border:4px solid var(--ink);border-radius:12px;padding:22px;box-shadow:0 9px 0 var(--edge),0 24px 40px rgba(0,0,0,.5)}
 #form h1{font:400 32px/1.1 Bevan,Georgia,serif;margin:0 0 14px}#form p{margin:16px 0 8px;font-weight:700;font-size:18px}
+#ajuda{position:fixed;inset:0;z-index:20;background:rgba(40,20,6,.72);display:flex;padding:16px}
+#ajuda>div{margin:auto;width:min(760px,100%);max-height:100%;overflow:auto;background:var(--card);border:4px solid var(--ink);border-radius:12px;padding:22px 24px;box-shadow:0 9px 0 var(--edge)}
+#ajuda h1{font:400 30px/1.1 Bevan,Georgia,serif;margin:0 0 6px}#ajuda h2{font:400 19px/1.2 Bevan,Georgia,serif;margin:20px 0 4px}
+#ajuda dl{margin:0;display:grid;grid-template-columns:190px 1fr;font-size:17px}#ajuda dt,#ajuda dd{margin:0;padding:8px 0;border-top:1px solid #d9c9a0}#ajuda dt{font-weight:700;padding-right:14px}
+#hok{background:var(--accent);color:#fff;box-shadow:0 4px 0 #6d120d;width:100%;margin-top:18px;min-height:50px;font-size:18px}
+@media(max-width:560px){#ajuda dl{grid-template-columns:1fr}#ajuda dd{border:0;padding-top:0}#ajuda dt{padding-bottom:2px}}
 .ns{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.ns button{font:400 26px Bevan,Georgia,serif;min-height:60px;background:#efe2bd}.ns button.on{background:#ffd23c}
 #form label{display:flex;margin-bottom:10px}#cancel{background:#efe2bd}
 #form i{flex:none;width:48px;display:grid;place-items:center;background:var(--c);color:#fff;font:400 21px Bevan,Georgia,serif;border-radius:8px 0 0 8px}
@@ -87,12 +94,17 @@ button.on{background:#ffd23c}
   <label id="introL" for="intro"><input type="checkbox" id="intro"><span>Partida curta d'introducció, només amb l'Era dels Canals</span></label>
   <div class="go"><button type="button" id="cancel">Cancel·la</button><button id="start">Comença la partida</button></div>
 </form></div>
+<div id="ajuda" hidden role="dialog" aria-modal="true" aria-labelledby="ht"><div><h1 id="ht">Com es juga amb els dits</h1>
+<h2>Moure la vista</h2><dl><dt>Un dit</dt><dd>Arrossega peces. No mou mai la vista.</dd><dt>Dos dits</dt><dd>Mouen la vista. Si els separes, t'hi acostes; si els ajuntes, te n'allunyes.</dd><dt>Tres dits</dt><dd>Cap amunt o cap avall, canvien la inclinació de la taula.</dd><dt>Taula, Mapa i El meu tauler</dt><dd>Porten la vista directament a cada lloc.</dd></dl>
+<h2>Fer una acció</h2><dl><dt>Construir</dt><dd>Arrossega una fitxa del teu tauler fins a una casella groga. En arribar al mapa, la vista s'hi acosta.</dd><dt>Posar un enllaç</dt><dd>Arrossega'l de la teva pila fins a un tram groc.</dd><dt>Repensar-s'hi</dt><dd>Sense deixar anar la peça, torna al teu tauler o baixa fins a les cartes. La vista hi torna i la pots deixar allà.</dd><dt>Vendre</dt><dd>Arrossega un barril fins a la fàbrica. Pots continuar venent amb la mateixa carta.</dd><dt>Desenvolupar</dt><dd>Arrossega la fitxa fins al requadre «Deixa-la aquí» del teu tauler.</dd><dt>Demanar un préstec</dt><dd>Arrossega les £30 del banc fins al teu tauler.</dd><dt>Passar o explorar</dt><dd>Prem els botons que hi ha al costat de les cartes.</dd></dl>
+<h2>Acabar la jugada</h2><dl><dt>Triar la carta</dt><dd>La peça queda marcada en vermell fins que toques la carta que gastes.</dd><dt>Pagar</dt><dd>Arrossega els diners fins al costat del teu personatge, o toca'ls.</dd><dt>Desfer</dt><dd>Cancel·la l'acció pendent o torna una jugada enrere.</dd><dt>Veure què és una cosa</dt><dd>Toca una ciutat, un mercat o una fitxa i en surt l'explicació a baix.</dd></dl>
+<button id="hok">Entesos</button></div></div>
 <div id="hand" hidden></div>
 <div id="bar">
  <button data-v="all">Taula</button><button data-v="map">Mapa</button><button data-v="mat">El meu tauler</button>
  <div id="msg" aria-live="polite"></div><div id="act"></div>
  <button id="cards">Mostra les cartes</button>
- <button id="undo">Desfer</button><button id="opt">Opcions</button><button id="end">Acabar torn</button>
+ <button id="help">Ajuda</button><button id="undo">Desfer</button><button id="opt">Opcions</button><button id="end">Acabar torn</button>
 </div>
 <script type="module" src="joc.js"></script>
 </body>

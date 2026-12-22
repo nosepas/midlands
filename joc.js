@@ -416,7 +416,7 @@ function sync(){ // porta cada peça al lloc que diu la partida
  go(pawn,MXQ[S.cur]+.55+(plate[S.cur]||2.3),0,MZ[S.cur]+.42);
  OR.forEach((_,i)=>{const o=labO[i],g=o.g,p=S.order[i];g.clearRect(0,0,110,60);txt(g,"£"+S.spent[p],55,32,B(34));o.t.needsUpdate=true});
  labP.slice(0,S.n).forEach((o,q)=>{const g=o.g;g.clearRect(0,0,560,60);txt(g,"Punts",475,32,Z(22),INK,"right");hex(g,520,31,25,S.vp[q]+(S.over?0:pts(q)));o.t.needsUpdate=true});
- glow();$("msg").textContent=S.msg;$("undo").disabled=!hist.length&&!pend&&!sel3;$("end").textContent=S.over?"Partida acabada":S.round>RN()?"Puntuar l'era":"Acabar torn";hand();keep();wake()}
+ glow();$("msg").textContent=S.msg;$("undo").disabled=!hist.length&&!pend&&!sel3;$("end").textContent=S.over?"Partida acabada":S.round>RN()?"Puntuar l'era":"Acabar torn";hand();keep();wake();if(ret&&!drag&&!pend)look("all")}
 function glow(near){const k=drag?.k||S.sel,tk=T[k]?k:null,b=tk&&newAct();for(const id in hi){hi[id].visible=!!b&&!why(id,k);hi[id].material=near==id?hm[1]:hm[0]}
  if(S.debt!=null)for(const id of sellable(S.debt))hi[id].visible=true;
  gV.visible=!!tk&&canDev(k);if(gV.visible){gV.position.set(DV[S.cur].x,.013,DV[S.cur].z);gV.material=near=="dev"?hm[1]:hm[0]}
@@ -441,23 +441,41 @@ function seats(n){
  seated=n;layOR(n);MK.C=[];MK.I=[];drawMk(mg);drawInc(mg);mp.t.needsUpdate=true;
  labO.forEach((o,i)=>{o.m.visible=i<n;if(i<n){const p=OR[i];o.m.position.set(p.lx,.006,p.lz);o.m.scale.setScalar(p.ls)}});
  const w=n>2?24:18,x=n>2?8.5:14.3;Object.assign(sun.shadow.camera,{left:-w,right:w});sun.shadow.camera.updateProjectionMatrix();sun.position.x=x-8.3;sun.target.position.x=x;sun.target.updateMatrixWorld()}
+// ===== Escrit amb retolador a sobre de la fusta: a dalt els gestos, a baix les accions del torn =====
+const INKW=2860,wr=[];
+function scrawl(h,z,fn){const[c,g]=canvas(INKW,h,1.4),t=tex(c),m=new THREE.Mesh(new THREE.PlaneGeometry(INKW/100,h/100),mat({map:t,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2},.8));
+ g.globalAlpha=.9;const F=n=>`${n}px Retol`,w=(s,x,y,n,al="left",a=0,f="#1d120b",mw)=>{g.save();g.translate(x,y);g.rotate(a);txt(g,s,0,0,F(n),f,al,mw);g.restore()},
+  under=(x,y,l,f="#1d120b")=>{g.strokeStyle=f;g.lineWidth=6;g.lineCap="round";g.beginPath();g.moveTo(x,y+3);g.quadraticCurveTo(x+l*.4,y-6,x+l,y+1);g.stroke()};
+ fn(w,under,g);m.receiveShadow=true;m.rotation.x=-Math.PI/2;m.position.set(INKW/200,-.19,z+h/200);m.userData.x=INKW/200;sc.add(m);wr.push(m)}
+function writeTable(){const RED="#8f1410";
+ scrawl(130,-1.5,(w,u)=>[["1 dit","arrossega les peces"],["2 dits","mouen i acosten la vista"],["3 dits","inclinen la taula"]].forEach(([a,b],i)=>{const x=[50,900,1960][i];w(a,x,64,62,"left",-.012,RED);u(x,104,170,RED);w(b,x+205,66,48,"left",-.004)}));
+ scrawl(200,22.75,(w,u)=>{w("El teu torn:",30,56,54,"left",-.012,RED);u(30,94,330,RED);w("2 accions, 1 carta cadascuna",30,134,40,"left",0,undefined,372);
+  [["Construir","fitxa a casella groga"],["Enllaçar","canal £3 · via £5"],["Vendre","cal cervesa"],["Desenvolupar","1 ferro per fitxa"],["Préstec","£30, −3 nivells"],["Explorar","3 cartes, 2 comodins"],["Passar","gasta 1 carta"]].forEach(([a,b],i)=>{const x=606+i*350;w(a,x,56+(i%2?4:0),48,"center",[-.02,.012,-.008][i%3],undefined,330);w(b,x,130+(i%2?-3:3),34,"center",0,undefined,326)})})}
 // ===== Càmera =====
 const V={x:14.3,z:10,d:30,t:22,r:0};let view="all",vt=null;
-const rects=()=>({all:S.n>2&&S.cur>1?[-11.7,-.15,29,22.7]:[-.15,-.15,28.8,22.7],map:[-.1,-.1,17.2,22.6],mat:[MXQ[S.cur]-.1,MZ[S.cur]-.1,11.1,8.65]});
+const rects=()=>({all:S.n>2&&S.cur>1?[-11.7,-1.3,29,25.9]:[-.15,-1.3,28.8,25.9],map:[-.1,-.1,17.2,22.6],joc:[-.1,-.1,14.2,20.2],mat:[MXQ[S.cur]-.1,MZ[S.cur]-.1,11.1,8.65]});
 function place(v=V){const t=v.t*Math.PI/180,r=v.r*Math.PI/180;cam.position.set(v.x+v.d*Math.sin(r)*Math.sin(t),v.d*Math.cos(t),v.z+v.d*Math.cos(r)*Math.sin(t));cam.up.set(-Math.sin(r),t<.1?0:1,-Math.cos(r));cam.lookAt(v.x,0,v.z);cam.updateMatrixWorld();dirty=true}
 const ray=new THREE.Raycaster(),tmp=new THREE.Vector3(),pl=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 function ground(nx,ny,h=0){ray.setFromCamera({x:nx,y:ny},cam);pl.constant=-h;return ray.ray.intersectPlane(pl,new THREE.Vector3())}
 function fit(b){const v={...V,x:b[0]+b[2]/2,z:b[1]+b[3]/2,d:30};for(let i=0;i<9;i++){place(v);let q=[9,9,-9,-9];for(const a of[0,1])for(const c of[0,1]){tmp.set(b[0]+a*b[2],0,b[1]+c*b[3]).project(cam);q=[Math.min(q[0],tmp.x),Math.min(q[1],tmp.y),Math.max(q[2],tmp.x),Math.max(q[3],tmp.y)]}
   const g=ground((q[0]+q[2])/2,(q[1]+q[3])/2);if(g){v.x=g.x;v.z=g.z}v.d*=Math.max(q[2]-q[0],q[3]-q[1])/1.95}place();return v}
-function look(n,quick){view=n;const to=fit(rects()[n]);if(quick||calm){Object.assign(V,to);place()}else{vt={a:{...V},b:to,t:performance.now()};wake()}
- document.querySelectorAll("[data-v]").forEach(e=>e.classList.toggle("on",e.dataset.v==n))}
-const free=()=>{vt=null;if(view){view="";document.querySelectorAll("[data-v]").forEach(e=>e.classList.remove("on"))}};
+function look(n,quick){view=n;wr.forEach(m=>m.position.x=m.userData.x-(S.n>2&&S.cur>1?11.55:0));if(!quick)ret=0;const to=fit(rects()[n]);if(quick||calm){Object.assign(V,to);place()}else{vt={a:{...V},b:to,t:performance.now()};wake()}
+ document.querySelectorAll("[data-v]").forEach(e=>e.classList.toggle("on",e.dataset.v==(n=="joc"?"map":n)))}
+// mentre s'arrossega una fitxa o un enllaç, la càmera segueix el dit: a sobre del mapa s'hi acosta
+// i, si es torna al tauler propi o a les cartes, s'acosta al tauler propi per deixar-hi la peça
+let ret=0;
+function follow(x,y,t){const r=cv.getBoundingClientRect(),low=y>r.bottom-6,q=S.cur,X=t.x-MXQ[q],Y=t.z-MZ[q],own=X>0&&X<10.9&&Y>0&&Y<8.4,near=X>-.35&&X<11.25&&Y>-.35&&Y<9.6&&x>r.left+20&&x<r.right-20;
+ if(!vt&&(!drag.zp||Math.hypot(x-drag.zp[0],y-drag.zp[1])>45)){let to=null;
+  if(view!="mat"&&drag.seen&&(low||own))to="mat";else if(view=="mat"&&!low&&!near)to="all";else if(view!="joc"&&view!="mat"&&!low&&t.x>0&&t.x<13.9&&t.z>0&&t.z<20)to="joc";
+  if(to){if(to=="joc")drag.seen=1;drag.zp=[x,y];look(to)}}
+ return low}
+const free=()=>{ret=0;vt=null;if(view){view="";document.querySelectorAll("[data-v]").forEach(e=>e.classList.remove("on"))}};
 
 // ===== Bucle: només dibuixa quan alguna cosa canvia =====
 let on=false;const wake=()=>{dirty=true;if(!on){on=true;requestAnimationFrame(loop)}};
 const ease=t=>t<.5?2*t*t:1-(2-2*t)**2/2;
 function loop(now){
- if(vt){const t=Math.min(1,Math.max(0,(now-vt.t)/550)),e=ease(t);for(const k in vt.a)V[k]=vt.a[k]+(vt.b[k]-vt.a[k])*e;place();if(t==1)vt=null}
+ if(vt){const t=Math.min(1,Math.max(0,(now-vt.t)/550)),e=ease(t);for(const k in vt.a)V[k]=vt.a[k]+(vt.b[k]-vt.a[k])*e;place();if(t==1)vt=null;if(drag?.at)moveDrag(...drag.at)}
  let mv=anim.size>0;
  for(const m of anim){const w=m.userData.tw,t=Math.min(1,Math.max(0,(now-w.t)/w.d)),e=ease(t);m.position.lerpVectors(w.a,w.b,e);m.position.y+=Math.sin(Math.PI*t)*w.h;m.rotation.set(0,w.r[0]+(w.r[2]-w.r[0])*e,w.r[1]+(w.r[3]-w.r[1])*e);if(t==1){anim.delete(m);if(m.userData.hide){m.userData.hide=0;m.visible=false}}dirty=true}
  if(drag?.pay){for(const{m,o}of drag.ms){const p=m.position;p.x+=(drag.to.x+o.x-p.x)*.38;p.y+=(drag.to.y+o.y-p.y)*.38;p.z+=(drag.to.z+o.z-p.z)*.38}mv=true;dirty=true}
@@ -467,7 +485,8 @@ function loop(now){
  if(mv||vt||anim.size||drag||beat)requestAnimationFrame(loop);else on=false}
 
 // ===== Dits =====
-const ps=new Map();let stop=0,mv=0,st0=null,G0=null,pd=0;
+const ps=new Map();let stop=0,mv=0,st0=null,G0=null,G3=0,pd=0;
+function tilt(t){V.t=Math.min(62,Math.max(1,t));$("tilt").value=V.t;if(view)look(view,1);else place();wake()}
 const ndc=(x,y)=>{const r=cv.getBoundingClientRect();return[(x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2]};
 const mid=()=>{const a=[...ps.values()],n=a.length;return[a.reduce((s,p)=>s+p.x,0)/n,a.reduce((s,p)=>s+p.y,0)/n,n>1?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0]};
 const within=(p,o,r)=>Math.abs(p.x-o.x)<r&&Math.abs(p.z-o.z)<r;
@@ -487,19 +506,21 @@ function grab(k){if(k.startsWith("src:")){const src=k.slice(4),a=src.slice(1),us
  if(k=="loan"){const b=new THREE.Vector3(BK().x,0,BK().z),ms=[...pieces].filter(([n])=>n.startsWith("x15|b"+(S.cur>>1))).map(([,m])=>{anim.delete(m);m.userData.free=1;return{m,o:m.position.clone().sub(b)}});drag={pay:1,loan:1,k:"loan",ms,to:b.clone()};$("msg").textContent=`Préstec de £30: ingressos de ${sg(lvl(S.inc[S.cur]))} a ${sg(lvl(S.inc[S.cur])-3)}. Deixa'l al teu tauler.`;glow();if(view!="all"&&view!="")look("all");wake();return}
  if(k.startsWith("beer:")){const src=k.slice(5),a=src.slice(1),m=pieces.get("xB|"+(src[0]=="P"?src:a+(S.on[a].cu-1)));if(!m){stop=1;return}anim.delete(m);S.sel=null;m.userData.free=1;drag={k:"beer",src,m,to:m.position.clone()};
   $("msg").textContent=[...Object.keys(S.on)].some(id=>Array.isArray(beerFor(id,src)))?"Deixa el barril a sobre d'una fitxa marcada en groc per vendre-la.":"Ara mateix no pots vendre cap fitxa amb aquest barril.";glow();wake();return}
- if(k=="link"){const m=topLink[S.cur];anim.delete(m);S.sel=null;m.userData.free=1;drag={k,m,rz:S.era==2?Math.PI:0,to:m.position.clone()};$("msg").textContent=S.era==1?"Canal: £3. Deixa'l en un tram groc.":"Via: £5 i un carbó. Deixa-la en un tram groc.";glow();if(view!="all"&&view!="")look("all");wake();return}
+ if(k=="link"){const m=topLink[S.cur];anim.delete(m);S.sel=null;m.userData.free=1;drag={k,m,rz:S.era==2?Math.PI:0,to:m.position.clone()};$("msg").textContent=S.era==1?"Canal: £3. Deixa'l en un tram groc.":"Via: £5 i un carbó. Deixa-la en un tram groc.";glow();if(view!="all")look("all");wake();return}
  const p=S.pl[S.cur],i=low(p,k),m=pieces.get(`t${S.cur}${k}${i}.${p.st[k][i]-1}`);anim.delete(m);S.sel=null;m.userData.free=1;drag={k,m,to:m.position.clone()};
  const l=T[k].lv[i];$("msg").textContent=hint(k)||`${T[k].n} ${RM[i]}: £${l.c}. Deixa-la en una casella groga${canDev(k)?" o al requadre de desenvolupar":""}.`;glow();if(view!="all")look("all");wake()}
 function moveDrag(x,y,touch){drag.at=[x,y,touch];const[a,b]=ndc(x,y-(touch?46:0)),g=ground(a,b,.9);if(!g)return;const t=ground(a,b,.1);
  if(drag.loan){const ok=t.x>MXQ[S.cur]&&t.x<MXQ[S.cur]+10.9&&t.z>MZ[S.cur]-.2&&t.z<MZ[S.cur]+8.5;drag.to.copy(g);if(ok!=drag.ok){drag.ok=ok;glow(ok?"loan":0)}wake();return}
  if(drag.k=="src"){const ok=Math.hypot(t.x-pend.x,t.z-pend.z)<1;if(ok)drag.to.set(pend.x,.75,pend.z);else drag.to.copy(g);if(ok!=drag.near){drag.near=ok;glow(ok?drag.home:0)}wake();return}
  if(drag.k=="beer"){let n=slotNear(t,.75);if(n&&!Array.isArray(beerFor(n,drag.src)))n=null;drag.near=n;drag.t=t;if(n)drag.to.set(SL[n].x,.5,SL[n].z);else drag.to.copy(g);if(drag.last!=n){drag.last=n;glow(n)}wake();return}
+ const low=!drag.pay&&drag.k!="src"&&drag.k!="beer"&&follow(x,y,t);
+ if(low){drag.near=null;drag.dev=false;drag.t=null;drag.to.copy(g);if(drag.last!=null){drag.last=null;glow()}wake();return}
  if(drag.k=="link"){let b=null,d=1;E.forEach((e,i)=>{const h=Math.hypot(t.x-e.x,t.z-e.z);if(h<d&&canLink(i)){d=h;b=i}});drag.near=b;drag.t=t;drag.ry=b!=null?E[b].a:0;if(b!=null)drag.to.set(E[b].x,.4,E[b].z);else drag.to.copy(g);if(drag.last!==b){drag.last=b;glow(b)}wake();return}
  if(drag.pay){const o=OR[S.order.indexOf(S.cur)],ok=Math.abs(t.x-o.mx+.6)<1.6&&Math.abs(t.z-o.mz)<o.mh/2+.12;drag.to.copy(g);if(ok!=drag.ok){drag.ok=ok;glow(ok?"pay":0)}wake();return}
  drag.near=slotNear(t,.75);if(drag.near&&(!newAct()||why(drag.near,drag.k)))drag.near=null;drag.dev=within(t,DV[S.cur],.9)&&canDev(drag.k);drag.t=t;
  if(drag.near){const s=SL[drag.near];drag.to.set(s.x,.45,s.z)}else if(drag.dev)drag.to.set(DV[S.cur].x,.45,DV[S.cur].z);else drag.to.copy(g);
  {const n=drag.near||(drag.dev?"dev":null);if(drag.last!=n){drag.last=n;glow(n)}}wake()}
-function drop(cancel){if(drag.loan){const ok=drag.ok&&!cancel;drag=null;if(!ok||!loan())sync();return}
+function drop(cancel){const z=view=="joc"&&(drag.k=="link"||drag.k in T);if(z)ret=1;if(drag.loan){const ok=drag.ok&&!cancel;drag=null;if(!ok||!loan())sync();return}
  if(drag.k=="src"){const{near:n,src,m}=drag;drag=null;m.rotation.x=0;if(n&&!cancel)choose(src);else sync();return}
  if(drag.k=="beer"){const{near:n,src,t,m}=drag;drag=null;m.rotation.x=0;if(cancel)return sync();if(n){const l=beerFor(n,src);if(l.opts.length>1){picks=[src];return ask(l.opts,SL[n].x,SL[n].z,m,"Falta un altre barril: arrossega'l d'on vulguis.",q=>sell(n,q))}sell(n,l);return}const id=t&&slotNear(t,.6);say(id&&S.on[id]&&"T"+id!=src?beerFor(id,src):"El barril torna al seu lloc.");return}
  if(drag.k=="link"){const{near:n,m,t:drag0}=drag;drag=null;m.rotation.x=0;if(n!=null&&!cancel){lastLink=m;if(!link(n)){lastLink=null;sync()}}else{const t=drag0;let b=null,d=.8;if(t&&!cancel)E.forEach((e,i)=>{const h=Math.hypot(t.x-e.x,t.z-e.z);if(h<d){d=h;b=i}});if(b!=null)link(b);else say("L'enllaç torna a la pila.")}return}
@@ -507,14 +528,17 @@ function drop(cancel){if(drag.loan){const ok=drag.ok&&!cancel;drag=null;if(!ok||
  const{k,near,dev,t,m}=drag;drag=null;m.rotation.x=0;
  if(cancel)return sync();if(near)build(near,k);else if(dev)develop(k);else if(t&&within(t,DV[S.cur],.9))develop(k);else if(t){const id=slotNear(t,.6);if(!id)say("La fitxa torna al teu tauler.");else if(!build(id,k)&&!pend)sync()}else sync()}
 cv.addEventListener("pointerdown",e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}ps.set(e.pointerId,{x:e.clientX,y:e.clientY});$("pop").hidden=true;if(ps.size==1)stop=0;
- if(drag){return}
- const[x,y,d]=mid();pd=d;G0=ground(...ndc(x,y));if(ps.size==1){mv=0;st0={x,y,g:ground(...ndc(x,y),.15)};st0.k=st0.g&&(duePile(st0.g)?"pay":pick(st0.g))}else{mv=99;st0=null}});
+ // si el segon dit arriba just després del primer, es volia moure la càmera i no la peça
+ if(drag){if(performance.now()-drag.t0<220&&e.pointerType!="mouse"){drop(true)}else return}
+ const[x,y,d]=mid();pd=d;G3=y;G0=ground(...ndc(x,y));if(ps.size==1){mv=0;st0={x,y,g:ground(...ndc(x,y),.15)};st0.k=st0.g&&(duePile(st0.g)?"pay":pick(st0.g))}else{mv=99;st0=null}});
 cv.addEventListener("pointermove",e=>{const p=ps.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;
  if(drag){if(drag.id==e.pointerId)moveDrag(p.x,p.y,e.pointerType!="mouse");return}
- if(stop)return;const[x,y,d]=mid();if(st0&&mv<8){mv=Math.max(mv,Math.hypot(x-st0.x,y-st0.y));if(mv<8)return;if(st0.k){const[X,Y]=[x,y];grab(st0.k);if(!drag){st0=null;stop=1;return}drag.id=e.pointerId;moveDrag(x,y,e.pointerType!="mouse");return}}
+ if(stop)return;const[x,y,d]=mid();if(st0&&mv<8){mv=Math.max(mv,Math.hypot(x-st0.x,y-st0.y));if(mv<8)return;if(st0.k){const[X,Y]=[x,y];grab(st0.k);if(!drag){st0=null;stop=1;return}drag.id=e.pointerId;drag.t0=performance.now();moveDrag(x,y,e.pointerType!="mouse");return}}
+ if(ps.size==1&&e.pointerType!="mouse"){$("msg").textContent="Amb un dit s'arrosseguen les peces. Per moure la vista, fes servir dos dits.";return}
+ if(ps.size>2){tilt(V.t+(G3-y)*.12);G3=y;return}
  free();if(d&&pd)V.d=Math.min(70,Math.max(5,V.d*pd/d));pd=d;place();const g=ground(...ndc(x,y));if(g&&G0){V.x=Math.min(31,Math.max(-14,V.x+G0.x-g.x));V.z=Math.min(26,Math.max(-3,V.z+G0.z-g.z));place()}wake()});
 function up(e){if(!ps.delete(e.pointerId))return;if(drag){if(drag.id==e.pointerId)drop(e.type=="pointercancel");return}
- if(ps.size){const[x,y,d]=mid();pd=d;G0=ground(...ndc(x,y));return}
+ if(ps.size){const[x,y,d]=mid();pd=d;G3=y;G0=ground(...ndc(x,y));return}
  if(e.type=="pointerup"&&st0&&mv<8&&st0.g)tap(st0.g,st0.k)}
 cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
 cv.addEventListener("wheel",e=>{e.preventDefault();const n=ndc(e.clientX,e.clientY),a=ground(...n);free();V.d=Math.min(70,Math.max(5,V.d*Math.exp(e.deltaY*.0015)));place();const b=ground(...n);if(a&&b){V.x+=a.x-b.x;V.z+=a.z-b.z;place()}wake()},{passive:false});
@@ -559,7 +583,8 @@ $("form").onsubmit=e=>{e.preventDefault();const v=[0,1,2,3].map(i=>$("nom"+i).va
 $("opt").onclick=()=>{$("pop").hidden=!$("pop").hidden};
 document.querySelectorAll("[data-v]").forEach(e=>e.onclick=()=>look(e.dataset.v));
 [["zi",.77],["zo",1.3]].forEach(([b,k])=>$(b).onclick=()=>{free();vt={a:{...V},b:{...V,d:Math.min(70,Math.max(5,V.d*k))},t:performance.now()};wake()});
-[["tilt","t"]].forEach(([b,k])=>$(b).oninput=e=>{V[k]=+e.target.value;view?look(view,1):place();wake()});
+$("tilt").oninput=e=>tilt(+e.target.value);
+$("help").onclick=()=>{$("pop").hidden=true;$("ajuda").hidden=false;$("ajuda").firstElementChild.scrollTop=0};$("hok").onclick=()=>{$("ajuda").hidden=true};$("ajuda").onclick=e=>{if(e.target==$("ajuda"))$("ajuda").hidden=true};
 ["lc","lr"].forEach(b=>$(b).onclick=async()=>{$(b).classList.toggle("on");await paintMap();mp.t.needsUpdate=true;wake()});
 $("copy").onclick=async()=>{const s=JSON.stringify(S);$("code").value=s;try{await navigator.clipboard.writeText(s);$("msg").textContent="Partida copiada. Enganxa-la a Notes per guardar-la."}catch(e){$("code").select();$("msg").textContent="Copia el text de la casella i guarda'l a Notes."}};
 const clean=q=>{if(q&&typeof q=="object"&&q.n)q.names=Array.from({length:q.n},(_,i)=>String(q.names?.[i]||`Jugador ${i+1}`).slice(0,14));return q};
@@ -573,11 +598,11 @@ function wood(){const[c,g]=canvas(1024,1024,1),P2=Math.PI*2/1024;sd=5;["#b57f4f"
   for(let i=0;i<46;i++){const y=n*256+rnd()*256,a=2+rnd()*7,h=rnd()*6;g.strokeStyle=rnd()<.6?"rgba(95,52,20,.22)":"rgba(255,220,170,.16)";g.lineWidth=1+rnd()*2.5;g.beginPath();for(let x=0;x<=1024;x+=16)g.lineTo(x,Math.min(n*256+253,Math.max(n*256+3,y+Math.sin(x*P2+h)*a+Math.sin(x*P2*3+h)*a*.4)));g.stroke()}
   g.fillStyle="rgba(50,22,5,.75)";g.fillRect(0,n*256,1024,4)});const t=tex(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(9,9);return t}
 async function start(d){
- await Promise.all([B(20),Z(20),Z(20,500)].map(f=>document.fonts.load(f,"Àé£·"))).catch(()=>{});
+ await Promise.all([B(20),Z(20),Z(20,500),"20px Retol"].map(f=>document.fonts.load(f,"Àé£·"))).catch(()=>{});
  await Promise.all(KS.map(async k=>{IC[k]=await img(`<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 24 24">${$("ic-"+k).innerHTML}</svg>`)}));
  layLinks();await paintMap();
  const table=mesh(new THREE.PlaneGeometry(110,110),mat({map:wood()},.75),0);table.rotation.x=-Math.PI/2;table.position.set(12,-.2,10);sc.add(table);
- mp={t:tex(mc)};const mb=mesh(slab(17,22.4,.2,.1),[edge,mat({map:mp.t}),mat({color:"#8f7448"})]);mb.position.set(8.5,-.1,11.2);sc.add(mb);
+ writeTable();mp={t:tex(mc)};const mb=mesh(slab(17,22.4,.2,.1),[edge,mat({map:mp.t}),mat({color:"#8f7448"})]);mb.position.set(8.5,-.1,11.2);sc.add(mb);
  board(MW,170,17.6,10.28,drawBank,1.6);
  {const[c,g]=canvas(60,60,1);g.fillStyle="#cf9242";g.fillRect(0,0,60,60);g.fillStyle="#a86f2a";for(let x=0;x<60;x+=6)g.fillRect(x,10,1.2,40);g.fillStyle="#ecc27f";g.fillRect(0,0,60,9);g.fillRect(0,51,60,9);g.fillStyle="#38302a";g.fillRect(0,13,60,5);g.fillRect(0,42,60,5);bm=mat({map:tex(c)},.6)}
  [0,1,2,3].forEach(i=>{const[c,g]=canvas(110,60,2),t=tex(c),m=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.6),mat({map:t,transparent:true}));m.receiveShadow=true;m.rotation.x=-Math.PI/2;sc.add(m);labO.push({g,t,m})});
