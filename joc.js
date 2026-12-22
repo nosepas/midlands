@@ -380,7 +380,7 @@ function go(m,x,y,z,ry=0,rz=0,arc=0){const u=m.userData,k=[x,y,z,ry,rz].map(v=>v
  if(u.new||calm){u.new=0;m.position.set(x,y,z);m.rotation.set(0,ry,rz);dirty=true;return}
  const far=Math.hypot(x-m.position.x,z-m.position.z);u.tw={a:m.position.clone(),b:new THREE.Vector3(x,y,z),r:[m.rotation.y,m.rotation.z,ry,rz],t:performance.now(),d:180+Math.min(420,far*45)+(rz!=m.rotation.z?180:0),h:arc+Math.min(1.6,far*.16)+(rz!=m.rotation.z?.7:0)};anim.add(m)}
 const cube=()=>{const g=new THREE.ExtrudeGeometry(rounded(.88,.88,.05),{depth:.88,bevelEnabled:true,bevelSize:.06,bevelThickness:.06,bevelSegments:2,curveSegments:2});g.translate(0,0,-.44);return g};
-const G={C:cube(),coin:new THREE.CylinderGeometry(.36,.36,.075,28),mer:new THREE.CylinderGeometry(.3,.3,.09,28),bar:new THREE.LatheGeometry([[0,-.15],[.1,-.15],[.127,-.07],[.137,0],[.127,.07],[.1,.15],[0,.151]].map(p=>new THREE.Vector2(...p)),18).rotateZ(Math.PI/2)};
+const G={C:cube(),coin:new THREE.CylinderGeometry(.36,.36,.075,28),mer:new THREE.CylinderGeometry(.3,.3,.09,28),bar:new THREE.LatheGeometry([[0,-.15],[.1,-.15],[.127,-.07],[.137,0],[.127,.07],[.1,.15],[0,.151]].map(p=>new THREE.Vector2(...p)),28).rotateZ(Math.PI/2)};
 for(const k of["coin","mer"])G[k].rotateY(Math.PI/2);
 const cm={C:wood1("#34333a","rgba(8,8,12,.75)","rgba(140,138,150,.42)",.55),I:wood1("#e8742a","rgba(140,52,8,.55)","rgba(255,190,120,.55)",.6)};let bm;
 const coinM={};
@@ -635,7 +635,17 @@ async function start(d){
  const table=mesh(new THREE.PlaneGeometry(110,110),mat({map:wood()},.75),0);table.rotation.x=-Math.PI/2;table.position.set(12,-.2,10);sc.add(table);
  writeTable();mp={t:tex(mc)};const mb=mesh(slab(17,22.4,.2,.1),[edge,cartro(mp.t,17,22.4),rim(.2)]);mb.position.set(8.5,-.1,11.2);sc.add(mb);
  board(MW,170,17.6,10.28,drawBank,1.6);
- {const[c,g]=canvas(60,60,1);g.fillStyle="#cf9242";g.fillRect(0,0,60,60);g.fillStyle="#a86f2a";for(let x=0;x<60;x+=6)g.fillRect(x,10,1.2,40);g.fillStyle="#ecc27f";g.fillRect(0,0,60,9);g.fillRect(0,51,60,9);g.fillStyle="#38302a";g.fillRect(0,13,60,5);g.fillRect(0,42,60,5);bm=mat({map:tex(c)},.6)}
+ // barril: dogues de roure amb la veta al llarg, cèrcols de ferro i tapes; b és el relleu
+ {const[c,g]=canvas(256,256,2),[b,h]=canvas(256,256,2),N=14,W=256/N;sd=53;h.fillStyle="#909090";h.fillRect(0,0,256,256);
+  const tones=["#c98a42","#bd7c36","#d39a52","#c4843c","#b87632"];
+  for(let i=0;i<N;i++){const x=i*W;g.save();g.beginPath();g.rect(x,0,W,256);g.clip();g.fillStyle=tones[rnd()*5|0];g.fillRect(x,0,W,256);
+   for(let k=0;k<11;k++){const X=x+rnd()*W,a=rnd()*2.4,f=rnd()*6,d=rnd()<.68;for(const[q,st]of[[g,d?"rgba(84,42,10,.5)":"rgba(255,216,150,.45)"],[h,d?"rgba(40,40,40,.4)":"rgba(230,230,230,.3)"]]){q.strokeStyle=st;q.lineWidth=.6+k%3*.5;q.beginPath();for(let y=0;y<=256;y+=16)q.lineTo(X+Math.sin(y/50+f)*a,y);q.stroke()}}
+   g.restore();for(const[q,st]of[[g,"#4f290b"],[h,"#000"]]){q.fillStyle=st;q.fillRect(x-1,0,2.2,256)}}
+  // tapes
+  for(const y of[0,216]){g.fillStyle="#dcae6c";g.fillRect(0,y,256,40);for(let k=0;k<9;k++){g.fillStyle=k%2?"rgba(110,62,20,.35)":"rgba(255,235,190,.35)";g.fillRect(0,y+rnd()*38,256,1.5)}g.fillStyle="#6b3d16";g.fillRect(0,y?216:36,256,4);h.fillStyle="#909090";h.fillRect(0,y,256,40)}
+  // cèrcols
+  for(const y of[50,88,152,190]){g.fillStyle="#37353a";g.fillRect(0,y,256,16);g.fillStyle="#86848c";g.fillRect(0,y+3,256,3);g.fillStyle="#1b1a1d";g.fillRect(0,y+14,256,2);h.fillStyle="#fff";h.fillRect(0,y,256,16)}
+  bm=mat({map:tex(c),bumpMap:grey(b),bumpScale:1.6},.6)}
  [0,1,2,3].forEach(i=>{const[c,g]=canvas(110,60,2),t=tex(c),m=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.6),mat({map:t,transparent:true}));m.receiveShadow=true;m.rotation.x=-Math.PI/2;sc.add(m);labO.push({g,t,m})});
  [0,1].forEach(i=>{const[c,g]=canvas(70,104,3);if(!i)back(g);const t=tex(c),e=mat({color:"#efe9dc"}),m=mesh(slab(.7,1.04,1,.05),[e,mat({map:t,...linen(.7,1.04,.7)},.5),e]);m.position.set(17.6+(i?9.85:8.4),0,11);sc.add(m);pile.push({m,g,t})});
  pawn=mesh(new THREE.LatheGeometry([[0,0],[.2,0],[.2,.07],[.1,.15],[.07,.34],[.13,.37],[.07,.4],[.13,.47],[.14,.55],[.09,.64],[0,.67]].map(p=>new THREE.Vector2(...p)),24),mat({color:"#b3261e"},.4));pawn.userData.new=1;sc.add(pawn);
