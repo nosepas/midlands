@@ -171,6 +171,9 @@ canal £3 · via £5|canal £3 · vía £5|canal £3 · rail £5
 Vendre|Vender|Sell
 cal cervesa|hace falta cerveza|needs beer
 Desenvolupar|Desarrollar|Develop
+1 canal|1 canal|1 canal
+1 via|1 vía|1 railway
+2 vies|2 vías|2 railways
 1 ferro per fitxa|1 hierro por loseta|1 iron per tile
 Préstec|Préstamo|Loan
 £30, −3 nivells|£30, −3 niveles|£30, −3 levels

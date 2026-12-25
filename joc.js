@@ -302,7 +302,9 @@ function drawMat(g,q){rr(g,0,0,MW,MH,10,COL2[q],INK,10);
   g.drawImage(IC[k],x+17,y+22,58,58);const w=T[k].n.split(/ (?=de )/);w.forEach((s,z)=>txt(g,s,x+46,y+98+z*18,Z(16),INK,"center",88));
   ST[q][k]=T[k].lv.map((l,i)=>{const X=x+94+i*107,Y=y+32;recess(g,X,Y,92,92,6,"rgba(120,95,60,.28)");return{x:MXQ[q]+(X+46)/100,z:MZ[q]+(Y+46)/100}})}));
  const y=80+3*167;recess(g,930,y+12,136,132,9,"rgba(120,95,60,.22)");g.setLineDash([9,7]);rr(g,940,y+22,116,112,6,0,INK,2.5);g.setLineDash([]);txt(g,tx`Deixa-la aquí`,998,y+52,Z(16));txt(g,tx`per`,998,y+72,Z(16));txt(g,tx`desenvolupar`,998,y+92,Z(16));sq(g,988,y+106,19,"I");
- txt(g,tx`Enllaços`,1030,y-388,Z(15));recess(g,985,y-478,92,78,6,"rgba(120,95,60,.28)");DV[q]={x:MXQ[q]+9.98,z:MZ[q]+(y+78)/100};PU[q]={x:MXQ[q]+7,z:MZ[q]+(y+116)/100};rr(g,655,y,266,240,9,"rgba(255,255,255,.6)",INK,2.5);txt(g,tx`Diners`,670,y+27,Z(23),INK,"left");txt(g,tx`Ingressos`,670,y+61,Z(19),INK,"left")}
+ txt(g,tx`Enllaços`,1030,y-388,Z(15));recess(g,985,y-478,92,78,6,"rgba(120,95,60,.28)");DV[q]={x:MXQ[q]+9.98,z:MZ[q]+(y+78)/100};PU[q]={x:MXQ[q]+7,z:MZ[q]+(y+116)/100};rr(g,655,y,266,240,9,"rgba(255,255,255,.6)",INK,2.5);txt(g,tx`Diners`,670,y+27,Z(23),INK,"left");txt(g,tx`Ingressos`,670,y+61,Z(19),INK,"left");
+ // què costa cada connexió
+ [[tx`1 canal`,3,"",16,150],[tx`1 via`,5,"C",176,185],[tx`2 vies`,15,"CCB",371,272]].forEach(([t,c,r,x,w])=>{rr(g,x,y+164,w,76,9,"rgba(255,255,255,.6)",INK,2);txt(g,t,x+w/2,y+181,Z(18));const n=r.length,W=54+n*36,X=x+(w-W)/2;numC(g,"£"+c,X+27,y+213,B(27));[...r].forEach((k,i)=>{numC(g,"+",X+68+i*36-7,y+213,B(15));sq(g,X+68+i*36+2,y+202,21,k)})})}
 const MK={C:[],I:[]};
 // un lloc per jugador a l'ordre de joc; amb 3 o 4, més compactes
 let OR=[];const layOR=n=>{const h=n==2?388:(812-10*(n-1))/n;OR=[...Array(n).keys()].map(i=>{const y=1168+i*(h+10);return{y,h,x:14.79,z:(y+107)/100,mx:16.2,mz:(y+32+(h-42)/2)/100,mh:(h-42)/100,lx:n==2?14.79:16.05,lz:n==2?(y+275)/100:(y+17)/100,ls:n==2?1:.62}})};layOR(2);
