@@ -95,7 +95,12 @@ function migrate(q){if(q&&q.v==3&&q.on){q.v=4;q.inc=[10,10];q.vp=[0,0];q.lk=[14,
 const lvl=p=>p<=10?p-10:p<=30?Math.ceil((p-10)/2):p<=60?10+Math.ceil((p-30)/3):Math.min(30,20+Math.ceil((p-60)/4));
 const topOf=L=>L<=0?L+10:L<=10?10+2*L:L<=20?30+3*(L-10):L>=30?99:60+4*(L-20);
 const sg=n=>(n<0?"−£":"+£")+Math.abs(n);
-function flip(u){if(!u.flip){u.flip=1;S.inc[u.p]=Math.min(99,S.inc[u.p]+T[u.k].lv[u.i].inc)}}
+// les mines, foses i cerveseres que es giren perquè se'ls acaben els cubs s'anoten a S.news per avisar-ne l'amo
+function flip(u){if(!u.flip){u.flip=1;const a=lvl(S.inc[u.p]);S.inc[u.p]=Math.min(99,S.inc[u.p]+T[u.k].lv[u.i].inc);
+ if(T[u.k].res)(S.news??=[]).push({p:u.p,by:S.cur,k:u.k,i:u.i,c:city(Object.keys(S.on).find(id=>S.on[id]==u)),a,b:lvl(S.inc[u.p])})}}
+// cartell per a l'amo: de seguida si és el seu torn, o quan li torna a tocar
+function tell(){if(S.note||S.due||S.cd||pend||drag||S.debt!=null||S.over)return;const v=(S.news||[]).filter(n=>n.p==S.cur);if(!v.length)return;S.news=S.news.filter(n=>n.p!=S.cur);
+ S.note={news:v,title:v.length>1?tx`Fitxes esgotades`:tx`Fitxa esgotada`,head:[tx`Ingressos`,tx`Punts`],text:tx`Ara cobres ${sg(lvl(S.inc[S.cur]))} cada ronda. Els punts es compten al final de l'era.`}}
 const KEY="midlands-partida-3";
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 // tria pendent: quan el reglament deixa escollir d'on surt un recurs, el jugador l'arrossega o el toca
@@ -463,7 +468,7 @@ function merMat(i){if(merM[i])return merM[i];const v=SELL[i],[c,g]=canvas(100,10
  if(v=="tot"){g.drawImage(IC.cotto,28,7,44,44);g.drawImage(IC.manuf,9,43,43,43);g.drawImage(IC.ceramica,49,43,42,42)}else if(v=="cap"||!v)txt(g,tx`Res`,50,52,B(26));else g.drawImage(IC[v],15,14,70,70);
  const s=rim(1),t=cartro(tex(c),.6,.6);return merM[i]=[s,t,t]}
 let turnL=null;const gQ=[];const TURN=["#7a52bd","#e0721a","#35915b","#3276bb"],hi={},labP=[],labO=[],heroes=[];let pawn,gD,gS,gB,gP,gV;
-function sync(){if(S.cd&&!pend)pend=cardDue(); // porta cada peça al lloc que diu la partida
+function sync(){if(S.cd&&!pend)pend=cardDue();tell(); // porta cada peça al lloc que diu la partida
  const used=new Set();
  if(S.n!=seated)seats(S.n);
  Q().forEach(q=>KS.forEach(k=>T[k].lv.forEach((l,i)=>{for(let c=0;c<l.n;c++){const key=`t${q}${k}${i}.${c}`;let m=pieces.get(key);
@@ -664,7 +669,7 @@ function tap(g,k){if(S.debt!=null){const id=slotNear(g,.5);return id&&S.on[id]?p
 
 // ===== Cartell amb el resum de la ronda o de l'era =====
 function drawNote(){const n=S.note,e=$("cartell");if(e.hidden!=!n)e.hidden=!n;if(!n||e.dataset.k==JSON.stringify(n))return;e.dataset.k=JSON.stringify(n);
- e.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="ct"><h1 id="ct"><span>${n.title}</span></h1><table><thead><tr><th></th>${n.head.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${n.rows.map((r,i)=>`<tr style="--c:${COL[r.q]};--d:${COL2[r.q]}"><th scope="row"><i>${i+1}</i>${esc(nom(r.q))}</th>${r.c.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table><p>${esc(n.text||"")}</p><button id="ok">OK</button></div>`}
+ e.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="ct"><h1 id="ct"><span>${n.title}</span></h1><table><thead><tr><th></th>${n.head.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${(n.news?n.news.map(v=>`<tr class="nw" style="--c:${COL[v.p]};--d:${COL2[v.p]}"><th scope="row"><div><img alt="" src="${face(v.k,v.i,v.p,1).toDataURL()}"><span>${T[v.k].n} ${RM[v.i]}<small>${esc(place1(v.c).replace(/^./,x=>x.toUpperCase()))}${v.by==v.p?"":"<br>"+esc(tx`Ho ha gastat ${nom(v.by)}`)}</small></span></div></th><td>${v.a==v.b?sg(v.b):sg(v.a)+" → "+sg(v.b)}</td><td>${T[v.k].lv[v.i].vp}</td></tr>`):n.rows.map((r,i)=>`<tr style="--c:${COL[r.q]};--d:${COL2[r.q]}"><th scope="row"><i>${i+1}</i>${esc(nom(r.q))}</th>${r.c.map(x=>`<td>${x}</td>`).join("")}</tr>`)).join("")}</tbody></table><p>${esc(n.text||"")}</p><button id="ok">OK</button></div>`}
 $("cartell").onclick=e=>{if(e.target.closest("#ok")){S.note=null;sync()}};
 // ===== Mà de cartes =====
 const icon=k=>`<svg viewBox="0 0 24 24"><use href="#ic-${k}"/></svg>`;

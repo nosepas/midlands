@@ -6,6 +6,10 @@ O posa abans una segona via: £10 més, un carbó i un barril.|O pon antes una s
 Si vols posar-la com a acció nova, primer tria la carta i paga la primera.|Si quieres ponerla como acción nueva, primero elige la carta y paga la primera.|To place it as a new action, first choose the card and pay for the first one.
 La segona via gasta un barril: toca la cervesera d'on el treus.|La segunda vía gasta un barril: toca la cervecería de la que lo sacas.|The second railway uses a barrel: tap the brewery you take it from.
 La segona via gasta un barril: toca el de la cervesera marcada en groc.|La segunda vía gasta un barril: toca el de la cervecería marcada en amarillo.|The second railway uses a barrel: tap the one on the brewery marked in yellow.
+Fitxa esgotada|Loseta agotada|Tile used up
+Fitxes esgotades|Losetas agotadas|Tiles used up
+Ara cobres {} cada ronda. Els punts es compten al final de l'era.|Ahora cobras {} cada ronda. Los puntos se cuentan al final de la era.|You now collect {} each round. Points are counted at the end of the era.
+Ho ha gastat {}|Lo ha gastado {}|Used by {}
 Carta gastada.|Carta gastada.|Card spent.
 Tria la carta que gastes.|Elige la carta que gastas.|Choose the card you spend.
 Destapa les teves cartes i tria la que gastes.|Destapa tus cartas y elige la que gastas.|Reveal your cards and choose the one you spend.
